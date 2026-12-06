@@ -15,7 +15,7 @@ macOS and Linux. Run `python run.py <command> --help` for the options.
   python run.py baseline topics|coauthor|terms --dataset NAME
   python run.py verify --dataset NAME          Spark output == serial output?
   python run.py bench --workers 1 2 3 4 --repeats 3 --dataset NAME
-  python run.py plots                          make the charts (Part E)
+  python run.py plots                          charts + tables -> results/charts/
 """
 import argparse
 import csv
@@ -502,7 +502,17 @@ def cmd_smoke(a):
 
 
 def cmd_plots(a):
-    say("Charts are not built yet (Part E).")
+    """Charts run inside the image (pandas/matplotlib/networkx), not on the host."""
+    docker_ok()
+    args = ["run", "--rm", "--no-deps", "-T", "serial", "python3", "analysis/plots.py"]
+    if a.dataset:
+        args += ["--dataset", a.dataset]
+    if a.bench:
+        args += ["--bench", a.bench.replace("\\", "/")]
+    r = compose(args, check=False)
+    if r.returncode != 0:
+        die("making the charts failed (see the messages above)")
+    say("Charts and tables are in results/charts/")
 
 
 # --------------------------------------------------------------------------- CLI
@@ -572,7 +582,9 @@ def main():
     resources(p)
     p.set_defaults(fn=cmd_bench)
 
-    p = sub.add_parser("plots", help="make all charts from results/ (Part E)")
+    p = sub.add_parser("plots", help="make all charts and tables -> results/charts/")
+    p.add_argument("--dataset", default=None, help="whose job outputs to chart (default: the largest in results/)")
+    p.add_argument("--bench", default=None, help="benchmark CSV, repo-relative (default results/benchmark.csv)")
     p.set_defaults(fn=cmd_plots)
 
     a = ap.parse_args()
