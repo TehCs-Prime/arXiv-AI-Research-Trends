@@ -1,0 +1,23 @@
+# Dataset (several GB) - never commit
+data/
+
+# Large raw job outputs
+results/raw/
+
+# Secrets
+kaggle.json
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+~$*
+.vscode/
+.idea/
+
+docs

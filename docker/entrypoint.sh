@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Starts a node of the cluster.
+#   master : HDFS NameNode + Spark Master   (manages only, does no computation)
+#   worker : HDFS DataNode + Spark Worker   (stores data blocks + runs tasks)
+#   anything else is run as a plain command (e.g. bash, spark-submit).
+#
+# All settings come from environment variables (set in docker-compose.yml),
+# so the same image is used on one laptop or across several machines.
+set -euo pipefail
+
+ROLE="${1:-master}"
+MASTER_HOST="${MASTER_HOST:-master}"
+HDFS_REPLICATION="${HDFS_REPLICATION:-1}"
+SPARK_WORKER_CORES="${SPARK_WORKER_CORES:-2}"
+SPARK_WORKER_MEMORY="${SPARK_WORKER_MEMORY:-1g}"
+
+write_hadoop_conf() {
+  cat > "${HADOOP_CONF_DIR}/core-site.xml" <<EOF
+<?xml version="1.0"?>
+<configuration>
+  <property><name>fs.defaultFS</name><value>hdfs://${MASTER_HOST}:9000</value></property>
+</configuration>
+EOF
+
+  cat > "${HADOOP_CONF_DIR}/hdfs-site.xml" <<EOF
+<?xml version="1.0"?>
+<configuration>
+  <property><name>dfs.replication</name><value>${HDFS_REPLICATION}</value></property>
+  <property><name>dfs.namenode.name.dir</name><value>file:///data/hdfs/namenode</value></property>
+  <property><name>dfs.datanode.data.dir</name><value>file:///data/hdfs/datanode</value></property>
+  <!-- listen on all interfaces so the host and other containers/machines can reach it -->
+  <property><name>dfs.namenode.rpc-bind-host</name><value>0.0.0.0</value></property>
+  <property><name>dfs.namenode.http-bind-host</name><value>0.0.0.0</value></property>
+  <property><name>dfs.namenode.datanode.registration.ip-hostname-check</name><value>false</value></property>
+  <!-- course project: no HDFS user permissions -->
+  <property><name>dfs.permissions.enabled</name><value>false</value></property>
+  <property><name>dfs.webhdfs.enabled</name><value>true</value></property>
+</configuration>
+EOF
+}
+
+# Keep the HDFS daemons' Java heaps small so most of a worker's RAM goes to Spark.
+export HDFS_NAMENODE_OPTS="${HDFS_NAMENODE_OPTS:--Xmx512m}"
+export HDFS_DATANODE_OPTS="${HDFS_DATANODE_OPTS:--Xmx256m}"
+
+write_hadoop_conf
+
+case "${ROLE}" in
+  master)
+    if [ ! -d /data/hdfs/namenode/current ]; then
+      echo "[entrypoint] First start: formatting HDFS NameNode"
+      hdfs namenode -format -nonInteractive -clusterId arxiv-cluster
+    fi
+    echo "[entrypoint] Starting HDFS NameNode"
+    hdfs namenode &
+    echo "[entrypoint] Starting Spark Master on ${MASTER_HOST}:7077"
+    spark-class org.apache.spark.deploy.master.Master \
+      --host "${MASTER_HOST}" --port 7077 --webui-port 8080 &
+    ;;
+  worker)
+    echo "[entrypoint] Starting HDFS DataNode"
+    hdfs datanode &
+    echo "[entrypoint] Starting Spark Worker (${SPARK_WORKER_CORES} cores, ${SPARK_WORKER_MEMORY}) -> spark://${MASTER_HOST}:7077"
+    spark-class org.apache.spark.deploy.worker.Worker \
+      --cores "${SPARK_WORKER_CORES}" --memory "${SPARK_WORKER_MEMORY}" \
+      --webui-port 8081 "spark://${MASTER_HOST}:7077" &
+    ;;
+  *)
+    exec "$@"
+    ;;
+esac
+
+# If either daemon stops, stop the container so `docker ps` shows the problem.
+wait -n
+echo "[entrypoint] A daemon exited; stopping container" >&2
+exit 1

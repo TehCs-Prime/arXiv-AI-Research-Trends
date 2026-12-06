@@ -1,0 +1,73 @@
+# Single-machine cluster: 1 master + up to 4 workers, all from one image.
+#
+# Start master + N workers by naming the services, e.g. 2 workers:
+#   docker compose up -d master worker1 worker2
+# (A bare `docker compose up -d` starts all 4 workers.)
+#
+# Per-worker resources can be changed without editing this file, e.g.
+#   WORKER_CPUS=1 WORKER_MEM_LIMIT=2g docker compose up -d master worker1
+# (run.py will set these for teammates.)
+
+x-worker: &worker
+  image: arxiv-trends:latest
+  command: ["worker"]
+  depends_on: [master]
+  environment: &worker-env
+    MASTER_HOST: master
+    HDFS_REPLICATION: ${HDFS_REPLICATION:-1}
+    SPARK_WORKER_CORES: ${WORKER_CORES:-2}
+    SPARK_WORKER_MEMORY: ${WORKER_SPARK_MEMORY:-1g}
+  cpus: ${WORKER_CPUS:-2}
+  mem_limit: ${WORKER_MEM_LIMIT:-2560m}
+  restart: unless-stopped
+
+services:
+  master:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: arxiv-trends:latest
+    hostname: master
+    command: ["master"]
+    environment:
+      MASTER_HOST: master
+      HDFS_REPLICATION: ${HDFS_REPLICATION:-1}
+    cpus: ${MASTER_CPUS:-2}
+    mem_limit: ${MASTER_MEM_LIMIT:-3g}
+    ports:
+      - "8080:8080"   # Spark Master web UI
+      - "7077:7077"   # Spark Master (workers connect here)
+      - "4040:4040"   # UI of the job currently running
+      - "9870:9870"   # HDFS NameNode web UI
+      - "9000:9000"   # HDFS NameNode RPC
+    volumes:
+      - namenode:/data/hdfs
+      - ./:/opt/work          # repo files (jobs, sample data) visible inside
+    restart: unless-stopped
+
+  worker1:
+    <<: *worker
+    hostname: worker1
+    volumes: [dn1:/data/hdfs]
+
+  worker2:
+    <<: *worker
+    hostname: worker2
+    volumes: [dn2:/data/hdfs]
+
+  worker3:
+    <<: *worker
+    hostname: worker3
+    volumes: [dn3:/data/hdfs]
+
+  worker4:
+    <<: *worker
+    hostname: worker4
+    volumes: [dn4:/data/hdfs]
+
+volumes:
+  namenode:
+  dn1:
+  dn2:
+  dn3:
+  dn4:
