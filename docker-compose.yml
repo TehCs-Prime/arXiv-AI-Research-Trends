@@ -38,6 +38,7 @@ services:
       - "8080:8080"   # Spark Master web UI
       - "7077:7077"   # Spark Master (workers connect here)
       - "4040:4040"   # UI of the job currently running
+      - "18080:18080" # Spark History Server: UI of finished jobs
       - "9870:9870"   # HDFS NameNode web UI
       - "9000:9000"   # HDFS NameNode RPC
     volumes:

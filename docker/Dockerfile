@@ -55,14 +55,14 @@ COPY docker/conf/log4j2.properties ${SPARK_HOME}/conf/log4j2.properties
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh && chmod +x /usr/local/bin/entrypoint.sh \
  && echo "export JAVA_HOME=${JAVA_HOME}" >> ${HADOOP_CONF_DIR}/hadoop-env.sh \
- && mkdir -p /data/hdfs /opt/work /tmp/spark-events
+ && mkdir -p /data/hdfs/spark-events /opt/work
 
 WORKDIR /opt/work
 
-# 8080 Spark Master UI, 7077 Spark Master RPC, 4040 running-app UI,
+# 8080 Spark Master UI, 7077 Spark Master RPC, 4040 running-app UI, 18080 History Server,
 # 8081 Spark Worker UI, 9870 HDFS NameNode UI, 9000 HDFS NameNode RPC,
 # 9864/9866/9867 HDFS DataNode HTTP/data/IPC
-EXPOSE 8080 7077 4040 8081 9870 9000 9864 9866 9867
+EXPOSE 8080 7077 4040 18080 8081 9870 9000 9864 9866 9867
 
 ENTRYPOINT ["/usr/bin/tini", "--", "/usr/local/bin/entrypoint.sh"]
 CMD ["master"]

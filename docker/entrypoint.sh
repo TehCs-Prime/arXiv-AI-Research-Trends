@@ -56,6 +56,9 @@ case "${ROLE}" in
     echo "[entrypoint] Starting Spark Master on ${MASTER_HOST}:7077"
     spark-class org.apache.spark.deploy.master.Master \
       --host "${MASTER_HOST}" --port 7077 --webui-port 8080 &
+    echo "[entrypoint] Starting Spark History Server on port 18080"
+    mkdir -p /data/hdfs/spark-events
+    spark-class org.apache.spark.deploy.history.HistoryServer &
     ;;
   worker)
     echo "[entrypoint] Starting HDFS DataNode"
