@@ -35,6 +35,12 @@ EOF
   <!-- course project: no HDFS user permissions -->
   <property><name>dfs.permissions.enabled</name><value>false</value></property>
   <property><name>dfs.webhdfs.enabled</name><value>true</value></property>
+  <!-- notice stopped workers quickly (bench changes the worker count):
+       a DataNode is "stale" after 30 s without heartbeat and reads avoid it;
+       it is "dead" after 2 x 15 s + 10 x 3 s = 60 s (default: 10.5 min) -->
+  <property><name>dfs.namenode.heartbeat.recheck-interval</name><value>15000</value></property>
+  <property><name>dfs.namenode.stale.datanode.interval</name><value>30000</value></property>
+  <property><name>dfs.namenode.avoid.read.stale.datanode</name><value>true</value></property>
 </configuration>
 EOF
 }
@@ -64,7 +70,12 @@ case "${ROLE}" in
     echo "[entrypoint] Starting HDFS DataNode"
     hdfs datanode &
     echo "[entrypoint] Starting Spark Worker (${SPARK_WORKER_CORES} cores, ${SPARK_WORKER_MEMORY}) -> spark://${MASTER_HOST}:7077"
+    # --host: register under the same name the HDFS DataNode uses (the hostname,
+    # e.g. worker1), so Spark can match tasks to the worker that stores the block
+    # ("data locality"). With the default (IP address) every task ran as locality ANY.
+    WORKER_HOST="${WORKER_HOST:-$(hostname)}"
     spark-class org.apache.spark.deploy.worker.Worker \
+      --host "${WORKER_HOST}" \
       --cores "${SPARK_WORKER_CORES}" --memory "${SPARK_WORKER_MEMORY}" \
       --webui-port 8081 "spark://${MASTER_HOST}:7077" &
     ;;

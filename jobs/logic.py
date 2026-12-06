@@ -154,14 +154,77 @@ def author_pairs(rec, max_authors=MAX_AUTHORS):
     return list(itertools.combinations(names, 2))
 
 
+# ---------------------------------------------------------------- Job 3: emerging terms
+
+_MATH = re.compile(r"\$[^$]*\$")          # LaTeX formulas like $x^2$
+_TOKEN = re.compile(r"[a-z][a-z0-9]+")     # words: start with a letter, >= 2 chars
+
+
+def load_stopwords(path):
+    with open(path, encoding="utf-8") as f:
+        return frozenset(w.strip() for w in f if w.strip() and not w.startswith("#"))
+
+
+def terms_of(rec, stopwords):
+    """Set of 2- and 3-word terms in title + abstract (each counted once per paper).
+
+    2-word term: both words are not stop words           e.g. 'diffusion model'
+    3-word term: first and last word are not stop words  e.g. 'chain of thought'
+    Plural 's' is NOT merged here (unlike Job 1): 'language models' and
+    'language model' are separate terms; charts can merge them if needed.
+    """
+    text = (rec.get("title") or "") + " " + (rec.get("abstract") or "")
+    text = _MATH.sub(" ", text.lower().replace("-", " "))
+    words = _TOKEN.findall(text)
+    keep = [w not in stopwords for w in words]
+    terms = set()
+    for i in range(len(words) - 1):
+        if keep[i] and keep[i + 1]:
+            terms.add(words[i] + " " + words[i + 1])
+        if i + 2 < len(words) and keep[i] and keep[i + 2]:
+            terms.add(words[i] + " " + words[i + 1] + " " + words[i + 2])
+    return terms
+
+
+def term_keys(rec, stopwords):
+    """MAP step of Job 3: one paper -> list of (term, year) keys.
+
+    Always includes (ALL_AI, year) so the share of papers using a term can be computed.
+    """
+    if rec is None or not is_ai_paper(rec):
+        return []
+    month = first_month(rec)
+    if month is None:
+        return []
+    year = month[:4]
+    return [(ALL_AI, year)] + [(t, year) for t in terms_of(rec, stopwords)]
+
+
 # ---------------------------------------------------------------- output
 
 def write_topic_counts(counts, path):
-    """counts: iterable of ((topic, month), n) -> TSV sorted by topic, month."""
+    """counts: iterable of ((topic, month), n) -> TSV sorted by topic, month. Returns rows."""
+    rows = sorted(counts)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write("topic\tmonth\tcount\n")
-        for (topic, month), n in sorted(counts):
+        for (topic, month), n in rows:
             f.write("%s\t%s\t%d\n" % (topic, month, n))
+    return len(rows)
+
+
+def write_term_counts(counts, path, min_count=1):
+    """counts: iterable of ((term, year), n) -> TSV (NOT sorted). Returns rows written.
+
+    Rows with n < min_count are dropped, except the ALL_AI totals (always kept).
+    """
+    rows = 0
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write("term\tyear\tcount\n")
+        for (term, year), n in counts:
+            if n >= min_count or term == ALL_AI:
+                f.write("%s\t%s\t%d\n" % (term, year, n))
+                rows += 1
+    return rows
 
 
 def write_pair_counts(counts, path, min_count=1):

@@ -8,7 +8,8 @@ MapReduce with the RDD API:
   reduceByKey: add up the 1s per pair
   filter     : keep pairs with count >= --min-count
   toLocalIterator: stream the result to the driver one partition at a time
-                   (it can be millions of rows, too big to collect() at once)
+                   (it can be millions of rows, too big to collect() at once;
+                   prefetch: the next partition is fetched while the current one is written)
 
 Run inside the master container, e.g.:
   spark-submit --py-files jobs/logic.py jobs/coauthor_spark.py \
@@ -34,7 +35,8 @@ def main():
                     help="only output pairs with at least this many joint papers")
     ap.add_argument("--max-authors", type=int, default=logic.MAX_AUTHORS)
     ap.add_argument("--partitions", type=int, default=None,
-                    help="minimum number of input partitions (default: Spark decides)")
+                    help="minimum number of input partitions. Default: one per HDFS block, which keeps "
+                         "data locality; other values can split blocks and lose locality")
     args = ap.parse_args()
 
     t_start = time.time()
@@ -50,7 +52,7 @@ def main():
                    .reduceByKey(add)
                    .filter(lambda kv: kv[1] >= min_count))
     os.makedirs(os.path.dirname(args.output) or ".", exist_ok=True)
-    rows = logic.write_pair_counts(counts.toLocalIterator(), args.output, min_count)
+    rows = logic.write_pair_counts(counts.toLocalIterator(prefetchPartitions=True), args.output, min_count)
     t_end = time.time()
 
     print("partitions=%d pairs=%d output=%s" % (lines.getNumPartitions(), rows, args.output))

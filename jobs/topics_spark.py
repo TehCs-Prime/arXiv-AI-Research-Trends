@@ -30,7 +30,8 @@ def main():
     ap.add_argument("--output", default="results/topics_spark.tsv")
     ap.add_argument("--topics", default="config/topics.json")
     ap.add_argument("--partitions", type=int, default=None,
-                    help="minimum number of input partitions (default: Spark decides)")
+                    help="minimum number of input partitions. Default: one per HDFS block, which keeps "
+                         "data locality; other values can split blocks and lose locality")
     args = ap.parse_args()
 
     t_start = time.time()

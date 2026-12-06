@@ -62,5 +62,34 @@ class TestCoauthor(unittest.TestCase):
         self.assertIsNone(logic.clean_author(["", "", ""]))
 
 
+class TestTerms(unittest.TestCase):
+    STOP = logic.load_stopwords(os.path.join(ROOT, "config", "stopwords.txt"))
+
+    def terms(self, title, abstract=""):
+        return logic.terms_of({"title": title, "abstract": abstract}, self.STOP)
+
+    def test_bigrams_and_trigrams(self):
+        t = self.terms("Chain-of-Thought Prompting for Large Language Models")
+        self.assertIn("chain of thought", t)          # middle stop word allowed in 3-word terms
+        self.assertIn("large language models", t)
+        self.assertIn("language models", t)
+        self.assertNotIn("chain of", t)               # 2-word terms with a stop word are dropped
+        self.assertNotIn("prompting for", t)
+
+    def test_math_and_filler_removed(self):
+        t = self.terms("We propose a novel method", "A bound $O(n^2)$ holds for sparse graphs.")
+        self.assertNotIn("we propose", t)
+        self.assertNotIn("n2", " ".join(t))           # LaTeX formula removed
+        self.assertIn("sparse graphs", t)
+
+    def test_once_per_paper_and_totals(self):
+        counts = serial.run_terms(FIXTURE, os.path.join(ROOT, "config", "stopwords.txt"))
+        totals = {y: n for (t, y), n in counts.items() if t == logic.ALL_AI}
+        self.assertEqual(totals, {"2017": 1, "2015": 1, "2013": 1, "2014": 1, "2020": 2})
+        self.assertEqual(counts[("residual learning", "2015")], 1)
+        self.assertEqual(counts[("language models", "2020")], 1)  # title+abstract, counted once
+        self.assertNotIn(("power transformer", "2007"), counts)    # non-AI paper ignored
+
+
 if __name__ == "__main__":
     unittest.main()
