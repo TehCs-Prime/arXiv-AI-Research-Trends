@@ -4,9 +4,9 @@
 #   docker compose up -d master worker1 worker2
 # (A bare `docker compose up -d` starts all 4 workers.)
 #
-# Per-worker resources can be changed without editing this file, e.g.
-#   WORKER_CPUS=1 WORKER_MEM_LIMIT=2g docker compose up -d master worker1
-# (run.py will set these for teammates.)
+# Normally started through run.py (python run.py up --workers 2), which also
+# sets the per-worker resources: WORKER_CPUS, WORKER_MEM_LIMIT, WORKER_CORES,
+# WORKER_SPARK_MEMORY (defaults below, sized for a 16 GB laptop).
 
 x-worker: &worker
   image: arxiv-trends:latest
@@ -44,9 +44,7 @@ services:
     volumes:
       - namenode:/data/hdfs
       - ./:/opt/work          # repo files (jobs, config, tests) visible inside
-      # dataset folder on the host -> /data/local (read-only). Default ./data;
-      # set DATA_DIR in .env to keep the data elsewhere (e.g. DATA_DIR=../data)
-      - ${DATA_DIR:-./data}:/data/local:ro
+      - datasets:/data/datasets   # local copies of loaded datasets (run.py load)
     restart: unless-stopped
 
   worker1:
@@ -69,7 +67,22 @@ services:
     hostname: worker4
     volumes: [dn4:/data/hdfs]
 
+  # Single-computer baseline: plain Python, limited to 1 CPU, reading the
+  # same container-local dataset copy. Not started by `up`; used via
+  #   docker compose run --rm serial python3 jobs/serial.py ...
+  serial:
+    image: arxiv-trends:latest
+    profiles: ["tools"]
+    command: ["bash"]
+    working_dir: /opt/work
+    cpus: ${SERIAL_CPUS:-1}
+    mem_limit: ${SERIAL_MEM_LIMIT:-3g}
+    volumes:
+      - ./:/opt/work
+      - datasets:/data/datasets
+
 volumes:
+  datasets:
   namenode:
   dn1:
   dn2:

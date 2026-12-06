@@ -1,5 +1,5 @@
 {
-  "_help": "Topic -> list of keywords/phrases. Matched in title + abstract, case-insensitive, whole words, hyphens treated as spaces, plural 's'/'es' allowed. A paper counts at most once per topic.",
+  "_help": "Topic -> list of keywords/phrases. Matched in title + abstract, case-insensitive, whole words, hyphens treated as spaces, plural 's'/'es' allowed. A paper counts at most once per topic. The last 4 topics were added after Job 3 (emerging terms) showed them rising.",
   "transformers": ["transformer", "self-attention", "bert", "gpt"],
   "large language models": ["large language model", "llm", "chatgpt", "instruction tuning", "in-context learning"],
   "diffusion models": ["diffusion model", "denoising diffusion", "score-based generative model", "stable diffusion"],
@@ -19,5 +19,9 @@
   "vision-language models": ["vision-language", "multimodal large language model", "contrastive language-image"],
   "support vector machines": ["support vector machine", "svm"],
   "bayesian methods": ["bayesian", "gaussian process"],
-  "quantum machine learning": ["quantum machine learning", "quantum neural network"]
+  "quantum machine learning": ["quantum machine learning", "quantum neural network"],
+  "chain-of-thought and reasoning models": ["chain of thought", "reasoning model", "test-time scaling"],
+  "foundation models": ["foundation model"],
+  "gaussian splatting": ["gaussian splatting"],
+  "fine-tuning": ["fine-tuning", "fine-tuned", "fine-tune", "parameter-efficient", "lora"]
 }

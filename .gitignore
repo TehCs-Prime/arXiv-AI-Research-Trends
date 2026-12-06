@@ -1,9 +1,12 @@
 # Dataset (several GB) - never commit
 data/
 
-# Large raw job outputs, and throwaway outputs from development test runs
+# Large raw job outputs (results/<dataset>/*.tsv), run logs, and throwaway
+# development outputs. Kept: results/benchmark.csv, verify.txt files, charts.
 results/raw/
 results/dev/
+results/logs/
+results/*/*.tsv
 
 # Secrets
 kaggle.json
