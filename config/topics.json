@@ -1,0 +1,23 @@
+{
+  "_help": "Topic -> list of keywords/phrases. Matched in title + abstract, case-insensitive, whole words, hyphens treated as spaces, plural 's'/'es' allowed. A paper counts at most once per topic.",
+  "transformers": ["transformer", "self-attention", "bert", "gpt"],
+  "large language models": ["large language model", "llm", "chatgpt", "instruction tuning", "in-context learning"],
+  "diffusion models": ["diffusion model", "denoising diffusion", "score-based generative model", "stable diffusion"],
+  "generative adversarial networks": ["generative adversarial network", "gan"],
+  "reinforcement learning": ["reinforcement learning", "q-learning", "policy gradient", "markov decision process"],
+  "graph neural networks": ["graph neural network", "gnn", "graph convolutional network", "gcn"],
+  "convolutional networks": ["convolutional neural network", "cnn", "resnet"],
+  "recurrent networks": ["recurrent neural network", "rnn", "lstm", "long short-term memory"],
+  "federated learning": ["federated learning"],
+  "explainable ai": ["explainable", "explainability", "interpretability", "xai", "saliency map"],
+  "self-supervised learning": ["self-supervised", "contrastive learning"],
+  "few-shot and meta-learning": ["few-shot", "zero-shot", "meta-learning"],
+  "adversarial robustness": ["adversarial example", "adversarial attack", "adversarial robustness"],
+  "knowledge distillation": ["knowledge distillation"],
+  "neural architecture search": ["neural architecture search", "automl"],
+  "retrieval-augmented generation": ["retrieval-augmented", "rag"],
+  "vision-language models": ["vision-language", "multimodal large language model", "contrastive language-image"],
+  "support vector machines": ["support vector machine", "svm"],
+  "bayesian methods": ["bayesian", "gaussian process"],
+  "quantum machine learning": ["quantum machine learning", "quantum neural network"]
+}

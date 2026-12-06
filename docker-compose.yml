@@ -42,7 +42,10 @@ services:
       - "9000:9000"   # HDFS NameNode RPC
     volumes:
       - namenode:/data/hdfs
-      - ./:/opt/work          # repo files (jobs, sample data) visible inside
+      - ./:/opt/work          # repo files (jobs, config, tests) visible inside
+      # dataset folder on the host -> /data/local (read-only). Default ./data;
+      # set DATA_DIR in .env to keep the data elsewhere (e.g. DATA_DIR=../data)
+      - ${DATA_DIR:-./data}:/data/local:ro
     restart: unless-stopped
 
   worker1:
