@@ -1,0 +1,63 @@
+# Multi-machine cluster: one VM (or PC) per role, all on one private network.
+#
+#   VM named "master":            python3 run.py cloud master
+#   VMs named "worker1", ...:     python3 run.py cloud worker
+#
+# run.py remembers the role (file .cloud-role) and from then on uses this file
+# for every command on that VM. Same image as the single-machine setup.
+#
+# network_mode: host -> each container uses its VM's own network and hostname,
+# so the Spark worker and the HDFS DataNode register under the VM's name
+# (worker1, ...) and data locality works as on one machine. The VMs find
+# each other by name through the cloud's internal DNS (Azure does this for VMs
+# in the same virtual network). No resource limits: a worker gets its VM.
+
+x-image: &image
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+  image: arxiv-trends:latest
+
+services:
+  master:
+    <<: *image
+    command: ["master"]
+    network_mode: host
+    environment:
+      MASTER_HOST: master
+      HDFS_REPLICATION: ${HDFS_REPLICATION:-1}
+    volumes:
+      - namenode:/data/hdfs
+      - ./:/opt/work
+      - datasets:/data/datasets
+    restart: unless-stopped
+
+  worker:
+    <<: *image
+    command: ["worker"]
+    network_mode: host
+    environment:
+      MASTER_HOST: ${MASTER_HOST:-master}
+      HDFS_REPLICATION: ${HDFS_REPLICATION:-1}
+      SPARK_WORKER_CORES: ${WORKER_CORES:-2}
+      SPARK_WORKER_MEMORY: ${WORKER_SPARK_MEMORY:-1g}
+    volumes:
+      - dn:/data/hdfs
+    restart: unless-stopped
+
+  # Serial baseline on the master VM: 1 CPU, same local dataset copy.
+  serial:
+    image: arxiv-trends:latest
+    profiles: ["tools"]
+    command: ["bash"]
+    working_dir: /opt/work
+    cpus: ${SERIAL_CPUS:-1}
+    mem_limit: ${SERIAL_MEM_LIMIT:-3g}
+    volumes:
+      - ./:/opt/work
+      - datasets:/data/datasets
+
+volumes:
+  datasets:
+  namenode:
+  dn:

@@ -7,6 +7,8 @@ results/raw/
 results/dev/
 results/logs/
 results/*/*.tsv
+# Charts of the tiny test file made by `smoke` (meaningless, regenerated every smoke)
+results/charts/tiny/
 
 # Secrets
 kaggle.json
@@ -26,3 +28,5 @@ Thumbs.db
 
 # Private doc
 docs
+# Role of this VM in the multi-machine cluster (written by run.py cloud)
+.cloud-role

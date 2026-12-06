@@ -111,9 +111,10 @@ def topic_charts(dataset, folder):
         return
     t["year"] = t["month"].str[:4].astype(int)
     y = t.groupby(["topic", "year"])["count"].sum().unstack(fill_value=0)
+    y = y.reindex(columns=range(FIRST_YEAR, PARTIAL_YEAR + 1), fill_value=0)   # small samples miss years
     total = y.loc[ALL_AI]
     topics = y.drop(ALL_AI)
-    share = topics.div(total, axis=1) * 100
+    share = (topics.div(total.where(total > 0), axis=1) * 100).fillna(0)
     years = [c for c in share.columns if FIRST_YEAR <= c <= LAST_FULL_YEAR]
     sh = share[years]
 
@@ -434,11 +435,17 @@ def term_charts(dataset, folder):
 
 # --------------------------------------------------------------------------- benchmark
 
-def bench_charts(csv_path, folder):
-    if not os.path.exists(csv_path):
-        print("  (no %s yet - run `python run.py bench` first)" % os.path.relpath(csv_path, ROOT))
+def bench_charts(csv_paths, folder):
+    """csv_paths: one or more benchmark CSVs (e.g. one per teammate); rows are combined."""
+    found = [p for p in csv_paths if os.path.exists(p)]
+    for p in csv_paths:
+        if p not in found:
+            print("  (no %s - run `python run.py bench` first)" % os.path.relpath(p, ROOT))
+    if not found:
         return
-    b = pd.read_csv(csv_path)
+    b = pd.concat([pd.read_csv(p) for p in found], ignore_index=True)
+    if len(found) > 1:
+        print("  combined %d CSV files, setups: %s" % (len(found), ", ".join(sorted(b.label.astype(str).unique()))))
     med = (b.groupby(["label", "dataset", "dataset_mb", "mode", "job", "workers", "total_cores"])["job_seconds"]
              .agg(["median", "min", "max", "count"]).reset_index())
     summary = []
@@ -538,10 +545,19 @@ def bench_charts(csv_path, folder):
 
 # --------------------------------------------------------------------------- main
 
+def guarded(make, *args):
+    """One chart group failing (e.g. a tiny sample with missing years) must not stop the others."""
+    try:
+        make(*args)
+    except Exception as e:  # noqa: BLE001
+        print("  WARNING: %s skipped (%s: %s)" % (make.__name__, type(e).__name__, e))
+
+
 def main():
     ap = argparse.ArgumentParser(description="Make the charts (Part E).")
     ap.add_argument("--dataset", default=None, help="dataset whose job outputs to chart (default: largest in results/)")
-    ap.add_argument("--bench", default=os.path.join(ROOT, "results", "benchmark.csv"))
+    ap.add_argument("--bench", nargs="+", default=[os.path.join(ROOT, "results", "benchmark.csv")],
+                    help="one or more benchmark CSVs (rows are combined)")
     ap.add_argument("--out", default=os.path.join(ROOT, "results", "charts"))
     a = ap.parse_args()
 
@@ -555,13 +571,13 @@ def main():
     if ds:
         folder = os.path.join(a.out, ds)
         print("Results charts for dataset '%s' -> %s" % (ds, os.path.relpath(folder, ROOT)))
-        topic_charts(ds, folder)
-        coauthor_charts(ds, folder)
-        term_charts(ds, folder)
+        for make in (topic_charts, coauthor_charts, term_charts):
+            guarded(make, ds, folder)
     else:
         print("No job outputs in results/ yet (run `python run.py verify --dataset NAME` or `job`).")
     print("Benchmark charts -> %s" % os.path.relpath(os.path.join(a.out, "benchmark"), ROOT))
-    bench_charts(a.bench, os.path.join(a.out, "benchmark"))
+    guarded(bench_charts, [os.path.join(ROOT, p) if not os.path.isabs(p) else p for p in a.bench],
+                 os.path.join(a.out, "benchmark"))
 
 
 if __name__ == "__main__":

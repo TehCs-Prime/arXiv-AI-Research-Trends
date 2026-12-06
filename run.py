@@ -16,6 +16,11 @@ macOS and Linux. Run `python run.py <command> --help` for the options.
   python run.py verify --dataset NAME          Spark output == serial output?
   python run.py bench --workers 1 2 3 4 --repeats 3 --dataset NAME
   python run.py plots                          charts + tables -> results/charts/
+
+Multi-machine (one VM per role, README section 7):
+  python3 run.py cloud master                  on the VM named "master"
+  python3 run.py cloud worker                  on each worker VM
+  (then every command above runs on the master VM as usual)
 """
 import argparse
 import csv
@@ -26,6 +31,7 @@ import os
 import platform
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import time
@@ -40,6 +46,17 @@ MAX_WORKERS = 4
 KAGGLE_PAGE = "https://www.kaggle.com/datasets/Cornell-University/arxiv"
 KAGGLE_DOWNLOAD = "https://www.kaggle.com/api/v1/datasets/download/Cornell-University/arxiv"
 DATA_FILE = "arxiv-metadata-oai-snapshot.json"
+CLOUD_ROLE_FILE = os.path.join(ROOT, ".cloud-role")
+CLOUD_COMPOSE = "docker-compose.cloud.yml"
+
+
+def cloud_role():
+    """'master' or 'worker' on a multi-machine VM (set by `run.py cloud`), else None."""
+    try:
+        with open(CLOUD_ROLE_FILE, encoding="utf-8") as f:
+            return f.read().strip() or None
+    except OSError:
+        return None
 
 # Defaults sized for a 16 GB laptop (see README for hardware advice).
 DEFAULTS = {"worker_cpus": "2", "worker_mem": "2560m", "worker_cores": "2",
@@ -74,7 +91,10 @@ def compose(args, env=None, capture=False, check=True):
     """Run `docker compose <args>` in the repo folder (argument list, no shell)."""
     full_env = dict(os.environ)
     full_env.update(env or {})
-    r = subprocess.run(["docker", "compose"] + args, cwd=ROOT, env=full_env,
+    files = []
+    if cloud_role():   # multi-machine VM; ARXIV_COMPOSE_FILE overrides it only for testing
+        files = ["-f", os.environ.get("ARXIV_COMPOSE_FILE", CLOUD_COMPOSE)]
+    r = subprocess.run(["docker", "compose"] + files + args, cwd=ROOT, env=full_env,
                        capture_output=capture, text=True, encoding="utf-8", errors="replace")
     if check and r.returncode != 0:
         if capture:
@@ -104,6 +124,15 @@ def spark_alive_workers():
         return int(json.loads(r.stdout).get("aliveworkers", 0))
     except (ValueError, TypeError, AttributeError):
         return None
+
+
+def spark_worker_list():
+    """Alive Spark workers as dicts (host, cores, memory ...) from the master's JSON page."""
+    r = in_master("curl -s -m 5 http://localhost:8080/json/", check=False)
+    try:
+        return [w for w in json.loads(r.stdout).get("workers", []) if w.get("state") == "ALIVE"]
+    except (ValueError, TypeError, AttributeError):
+        return []
 
 
 def hdfs_live_datanodes():
@@ -202,6 +231,8 @@ def memory_check(workers, worker_mem):
 
 def cmd_up(a, quiet=False):
     docker_ok()
+    if cloud_role():
+        return cloud_up(a, quiet)
     n = a.workers
     if not 1 <= n <= MAX_WORKERS:
         die("--workers must be 1..%d" % MAX_WORKERS)
@@ -220,12 +251,74 @@ def cmd_up(a, quiet=False):
             "| finished jobs http://localhost:18080")
 
 
-def wait_ready(n):
+def wait_master():
     wait_for("HDFS NameNode", lambda: in_master("hdfs dfsadmin -safemode get", check=False).returncode == 0)
     wait_for("HDFS to leave safe mode",
              lambda: "OFF" in (in_master("hdfs dfsadmin -safemode get", check=False).stdout or ""))
+
+
+def wait_ready(n):
+    wait_master()
     wait_for("%d HDFS DataNode(s)" % n, lambda: hdfs_live_datanodes() == n)
     wait_for("%d Spark worker(s)" % n, lambda: spark_alive_workers() == n)
+
+
+# --------------------------------------------------------------------------- multi-machine
+
+def cloud_up(a, quiet=False):
+    """Multi-machine: the workers run on other VMs, so `up` only makes sure the master runs
+    and waits until at least N worker VMs have joined (HDFS and Spark)."""
+    if cloud_role() != "master":
+        die("this VM is a worker. Run this command on the master VM.")
+    compose(["up", "-d", "master"], capture=True)
+    n = a.workers
+    wait_master()
+    wait_for("%d worker VM(s) to join (on each: python3 run.py cloud worker)" % n,
+             lambda: (hdfs_live_datanodes() or 0) >= n and (spark_alive_workers() or 0) >= n, timeout=600)
+    if not quiet:
+        say("Cluster ready. Workers: %s" % ", ".join(sorted(w["host"] for w in spark_worker_list())))
+
+
+def cmd_cloud(a):
+    docker_ok()
+    if a.role == "off":
+        if cloud_role():
+            compose(["--profile", "tools", "down"])
+            os.remove(CLOUD_ROLE_FILE)
+        say("This computer is back in single-machine mode.")
+        return
+    me = socket.gethostname().split(".")[0]
+    if a.role == "master" and me != a.master:
+        die("this VM is named '%s'. The master VM must be named '%s': Spark and HDFS find it by that name."
+            % (me, a.master))
+    if a.role == "worker" and me == a.master:
+        die("this VM is the master ('%s'). Run `python3 run.py cloud master` here instead." % me)
+    try:
+        ip = socket.gethostbyname(a.master)
+    except OSError:
+        die("cannot find '%s' on the network. Are all VMs in the same virtual network, "
+            "and is the master VM named '%s'?" % (a.master, a.master))
+    if ip.startswith("127."):
+        die("'%s' points to %s (this computer itself), so other VMs could not reach it.\n"
+            "       Remove that line from /etc/hosts:  sudo sed -i '/^127\\.0\\.1\\.1/d' /etc/hosts"
+            % (a.master, ip))
+    with open(CLOUD_ROLE_FILE, "w", encoding="utf-8", newline="\n") as f:
+        f.write(a.role + "\n")
+    say("This VM: %s, role: %s. Master '%s' is at %s." % (me, a.role, a.master, ip))
+    say("Building the image (first time 5-10 min) ...")
+    if a.role == "master":
+        compose(["build", "master"])
+        compose(["up", "-d", "master"], capture=True)
+        wait_master()
+        say("\nMaster ready. Now on EACH worker VM run:  python3 run.py cloud worker\n"
+            "Then, here on the master:                 python3 run.py status")
+    else:
+        compose(["build", "worker"])
+        compose(["up", "-d", "worker"], capture=True,
+                env={"MASTER_HOST": a.master, "WORKER_CORES": a.worker_cores,
+                     "WORKER_SPARK_MEMORY": a.worker_spark_mem})
+        say("\nWorker '%s' started (%s Spark cores). It joins the master by itself.\n"
+            "Check on the master VM:  python3 run.py status" % (me, a.worker_cores))
 
 
 def cmd_down(a):
@@ -241,10 +334,16 @@ def cmd_down(a):
 def cmd_status(a):
     docker_ok()
     compose(["ps"])
-    if "master" not in (compose(["ps", "--status", "running", "--services"], capture=True).stdout or ""):
-        say("\nThe cluster is not running. Start it with: python run.py up --workers 2")
+    if cloud_role() == "worker":
+        say("\nThis VM is a worker of the multi-machine cluster. See the whole cluster on the master VM:"
+            " python3 run.py status")
         return
-    say("\nSpark alive workers : %s" % spark_alive_workers())
+    if "master" not in (compose(["ps", "--status", "running", "--services"], capture=True).stdout or ""):
+        say("\nThe cluster is not running. Start it with: %s"
+            % ("python3 run.py cloud master" if cloud_role() else "python run.py up --workers 2"))
+        return
+    say("\nSpark alive workers : %s  (%s)" % (spark_alive_workers(),
+                                            ", ".join(sorted(w["host"] for w in spark_worker_list()))))
     say("HDFS live DataNodes : %s" % hdfs_live_datanodes())
     ds = hdfs_datasets()
     say("Datasets in HDFS    : %s" % (", ".join("%s (%.1f MB, replication %s)" % (k, v[0] / 1e6, v[1])
@@ -303,7 +402,7 @@ def cmd_load(a):
     if not live:
         die("the cluster is not running. Start it first: python run.py up --workers 4")
     rep = a.replication or live
-    if rep < MAX_WORKERS:
+    if rep < (len(spark_worker_list()) if cloud_role() else MAX_WORKERS):
         say("NOTE: replication %d. Every worker should hold every block for fair benchmarks, so load\n"
             "      while ALL the workers you will benchmark with are running (e.g. up --workers 4)."
             % rep)
@@ -330,10 +429,11 @@ def cmd_load(a):
 
 # --------------------------------------------------------------------------- jobs
 
-def spark_job(job, dataset, output, extra=""):
-    """Run one Spark job via spark-submit in the master. Returns (job_s, total_s, log_text)."""
-    cmd = ("cd /opt/work && spark-submit --py-files jobs/logic.py jobs/%s_spark.py "
-           "--input hdfs://master:9000/data/%s.jsonl --output %s %s" % (job, dataset, output, extra))
+def spark_job(job, dataset, output, extra="", conf=""):
+    """Run one Spark job via spark-submit in the master. Returns (job_s, total_s, log_text).
+    conf: extra spark-submit options, e.g. '--conf spark.cores.max=4'."""
+    cmd = ("cd /opt/work && spark-submit %s --py-files jobs/logic.py jobs/%s_spark.py "
+           "--input hdfs://master:9000/data/%s.jsonl --output %s %s" % (conf, job, dataset, output, extra))
     r = in_master(cmd, check=False)
     text = (r.stdout or "") + (r.stderr or "")
     j, t = parse_times(text)
@@ -429,7 +529,7 @@ def cmd_bench(a):
     new = not os.path.exists(out)
     label = a.label or platform.node() or "machine"
     workers = sorted(set(a.workers), reverse=True)
-    if max(workers) > MAX_WORKERS:
+    if max(workers) > MAX_WORKERS and not cloud_role():
         die("--workers values must be 1..%d" % MAX_WORKERS)
     a.workers = max(workers)
     cmd_up(a, quiet=True)                                   # make sure the data is reachable
@@ -468,14 +568,22 @@ def cmd_bench(a):
         for n in workers:
             a.workers = n
             say("\n== Spark with %d worker(s)" % n)
-            cmd_up(a, quiet=True)
+            conf, cores = "", int(a.worker_cores)
+            if cloud_role():
+                # Worker VMs cannot be switched off from here: keep them all joined and let Spark
+                # use n of them (one executor per worker VM, all its cores).
+                cores = min(int(w["cores"]) for w in spark_worker_list())
+                conf = "--conf spark.executor.cores=%d --conf spark.cores.max=%d" % (cores, n * cores)
+                say("  (multi-machine: %s)" % conf)
+            else:
+                cmd_up(a, quiet=True)
             for ds in a.dataset:
                 for job in a.jobs:
                     for r in range(1, a.repeats + 1):
-                        j, t, _ = spark_job(job, ds, "/tmp/bench_out.tsv")
+                        j, t, _ = spark_job(job, ds, "/tmp/bench_out.tsv", conf=conf)
                         record(mode="spark", job=job, dataset=ds, dataset_mb="%.1f" % sizes[ds],
-                               workers=n, cores_per_worker=int(a.worker_cores),
-                               total_cores=n * int(a.worker_cores), repeat=r,
+                               workers=n, cores_per_worker=cores,
+                               total_cores=n * cores, repeat=r,
                                job_seconds="%.2f" % j, total_seconds="%.2f" % t)
     say("\nBenchmark finished. Results appended to %s\nNext: python run.py plots" % out)
 
@@ -483,22 +591,25 @@ def cmd_bench(a):
 # --------------------------------------------------------------------------- smoke / plots
 
 def cmd_smoke(a):
-    say("== 1/4 unit tests (on this computer, no Docker)")
+    say("== 1/5 unit tests (on this computer, no Docker)")
     r = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests"], cwd=ROOT)
     if r.returncode != 0:
         die("unit tests failed")
     docker_ok()
-    say("\n== 2/4 build image + start cluster with 2 workers (first build: ~5-10 min)")
+    say("\n== 2/5 build image + start cluster with 2 workers (first build: ~5-10 min)")
     compose(["build", "master"])
     a.workers = 2
     cmd_up(a)
-    say("\n== 3/4 load the tiny test dataset")
+    say("\n== 3/5 load the tiny test dataset")
     a.data, a.replication = [os.path.join(ROOT, "tests", "fixtures", "tiny.jsonl")], None
     cmd_load(a)
-    say("\n== 4/4 run all jobs on Spark and serially, compare")
+    say("\n== 4/5 run all jobs on Spark and serially, compare")
     a.dataset, a.jobs = "tiny", JOBS
     cmd_verify(a)
-    say("SMOKE TEST PASSED: the cluster works on this computer.")
+    say("\n== 5/5 make the charts (tiny data, so the charts are nearly empty: this only tests the tools)")
+    a.bench = None
+    cmd_plots(a)
+    say("\nSMOKE TEST PASSED: the cluster works on this computer.")
 
 
 def cmd_plots(a):
@@ -508,7 +619,7 @@ def cmd_plots(a):
     if a.dataset:
         args += ["--dataset", a.dataset]
     if a.bench:
-        args += ["--bench", a.bench.replace("\\", "/")]
+        args += ["--bench"] + [b.replace("\\", "/") for b in a.bench]
     r = compose(args, check=False)
     if r.returncode != 0:
         die("making the charts failed (see the messages above)")
@@ -584,8 +695,17 @@ def main():
 
     p = sub.add_parser("plots", help="make all charts and tables -> results/charts/")
     p.add_argument("--dataset", default=None, help="whose job outputs to chart (default: the largest in results/)")
-    p.add_argument("--bench", default=None, help="benchmark CSV, repo-relative (default results/benchmark.csv)")
+    p.add_argument("--bench", nargs="+", default=None,
+                   help="benchmark CSV file(s) inside the repo folder, e.g. one per teammate (default results/benchmark.csv)")
     p.set_defaults(fn=cmd_plots)
+
+    p = sub.add_parser("cloud", help="multi-machine: make this VM the master or a worker (README section 7)")
+    p.add_argument("role", choices=["master", "worker", "off"],
+                   help="master / worker; 'off' stops it and returns to single-machine mode")
+    p.add_argument("--master", default="master", help="name of the master VM (default: master)")
+    p.add_argument("--worker-cores", default=DEFAULTS["worker_cores"], help="Spark cores of this worker VM (default 2)")
+    p.add_argument("--worker-spark-mem", default=DEFAULTS["worker_spark_mem"], help="Spark memory of this worker VM (default 1g)")
+    p.set_defaults(fn=cmd_cloud)
 
     a = ap.parse_args()
     try:
