@@ -45,6 +45,7 @@ JOBS = ["topics", "coauthor", "terms"]
 MAX_WORKERS = 4
 KAGGLE_PAGE = "https://www.kaggle.com/datasets/Cornell-University/arxiv"
 KAGGLE_DOWNLOAD = "https://www.kaggle.com/api/v1/datasets/download/Cornell-University/arxiv"
+DATA_VERSION = "315"  # Kaggle version all our results use (3,283,256 papers); Kaggle adds a new one every week
 DATA_FILE = "arxiv-metadata-oai-snapshot.json"
 CLOUD_ROLE_FILE = os.path.join(ROOT, ".cloud-role")
 CLOUD_COMPOSE = "docker-compose.cloud.yml"
@@ -276,7 +277,7 @@ def cloud_up(a, quiet=False):
     wait_for("%d worker VM(s) to join (on each: python3 run.py cloud worker)" % n,
              lambda: (hdfs_live_datanodes() or 0) >= n and (spark_alive_workers() or 0) >= n, timeout=600)
     if not quiet:
-        say("Cluster ready. Workers: %s" % ", ".join(sorted(w["host"] for w in spark_worker_list())))
+        say("Cluster ready. Workers: %s" % ", ".join(sorted(w["host"].split(".")[0] for w in spark_worker_list())))
 
 
 def cmd_cloud(a):
@@ -343,7 +344,7 @@ def cmd_status(a):
             % ("python3 run.py cloud master" if cloud_role() else "python run.py up --workers 2"))
         return
     say("\nSpark alive workers : %s  (%s)" % (spark_alive_workers(),
-                                            ", ".join(sorted(w["host"] for w in spark_worker_list()))))
+                                            ", ".join(sorted(w["host"].split(".")[0] for w in spark_worker_list()))))
     say("HDFS live DataNodes : %s" % hdfs_live_datanodes())
     ds = hdfs_datasets()
     say("Datasets in HDFS    : %s" % (", ".join("%s (%.1f MB, replication %s)" % (k, v[0] / 1e6, v[1])
@@ -360,9 +361,10 @@ def cmd_download(a):
     if os.path.exists(jpath):
         say("Already there: %s" % jpath)
         return
-    say("Downloading the arXiv dataset (~1.9 GB) from Kaggle (no login needed)\n  %s\n  -> %s"
-        % (KAGGLE_PAGE, zpath))
-    req = urllib.request.Request(KAGGLE_DOWNLOAD, headers={"User-Agent": "arxiv-trends-run.py"})
+    url = KAGGLE_DOWNLOAD if a.version == "latest" else "%s?datasetVersionNumber=%s" % (KAGGLE_DOWNLOAD, a.version)
+    say("Downloading the arXiv dataset, Kaggle version %s (~1.9 GB, no login needed)\n  %s\n  -> %s"
+        % (a.version, KAGGLE_PAGE, zpath))
+    req = urllib.request.Request(url, headers={"User-Agent": "arxiv-trends-run.py"})
     with urllib.request.urlopen(req) as r, open(zpath + ".part", "wb") as f:
         total = int(r.headers.get("Content-Length") or 0)
         done, last = 0, 0
@@ -381,8 +383,8 @@ def cmd_download(a):
         shutil.copyfileobj(src, dst, 16 * 2**20)
     with open(os.path.join(dest, "SOURCE.md"), "w", encoding="utf-8") as f:
         f.write("# Data source\n\n- arXiv Dataset (Cornell University) on Kaggle: %s\n"
-                "- Downloaded %s from %s\n- Licence: CC0 Public Domain\n"
-                % (KAGGLE_PAGE, datetime.date.today(), KAGGLE_DOWNLOAD))
+                "- Kaggle version: %s\n- Downloaded %s from %s\n- Licence: CC0 Public Domain\n"
+                % (KAGGLE_PAGE, a.version, datetime.date.today(), url))
     say("Done: %s (%.2f GB). You can delete arxiv.zip to save space." % (jpath, os.path.getsize(jpath) / 1e9))
 
 
@@ -658,6 +660,8 @@ def main():
 
     p = sub.add_parser("download", help="download + unzip the Kaggle arXiv dataset (~1.9 GB zip, ~5.8 GB)")
     p.add_argument("--dest", default=os.path.join(ROOT, "data"), help="folder to put it in (default: ./data)")
+    p.add_argument("--version", default=DATA_VERSION,
+                   help="Kaggle dataset version (default %s, the one our results use; 'latest' = newest)" % DATA_VERSION)
     p.set_defaults(fn=cmd_download)
 
     p = sub.add_parser("sample", help="make reproducible percentage samples of the dataset")

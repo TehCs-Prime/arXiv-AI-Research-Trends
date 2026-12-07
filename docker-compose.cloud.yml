@@ -41,6 +41,8 @@ services:
       HDFS_REPLICATION: ${HDFS_REPLICATION:-1}
       SPARK_WORKER_CORES: ${WORKER_CORES:-2}
       SPARK_WORKER_MEMORY: ${WORKER_SPARK_MEMORY:-1g}
+      # register under the name the cloud's DNS gives this VM's IP (see docker/entrypoint.sh)
+      WORKER_HOST: ${WORKER_HOST:-reverse-dns}
     volumes:
       - dn:/data/hdfs
     restart: unless-stopped

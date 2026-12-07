@@ -249,7 +249,8 @@ def coauthor_charts(dataset, folder):
     ax.set_xlabel("distinct co-authors with >= %d joint papers" % MIN_JOINT)
     save(fig, folder, "coauthor_most_connected.png", note)
 
-    comms = sorted(nx.community.louvain_communities(G, weight="weight", seed=42), key=len, reverse=True)
+    # ties are broken by name so every run gives the same order (sets have no fixed order)
+    comms = sorted(nx.community.louvain_communities(G, weight="weight", seed=42), key=lambda c: (-len(c), min(c)))
     for i, cm in enumerate(comms):
         for n in cm:
             G.nodes[n]["community"] = i + 1
@@ -261,7 +262,7 @@ def coauthor_charts(dataset, folder):
     rows = []
     for i, cm in enumerate(comms[:15]):
         sub = G.subgraph(cm)
-        topn = sorted(cm, key=lambda n: -sub.degree(n))[:5]
+        topn = sorted(cm, key=lambda n: (-sub.degree(n), n))[:5]
         rows.append({"community": i + 1, "authors": len(cm),
                      "joint_papers": int(sum(d["weight"] for _, _, d in sub.edges(data=True))),
                      "most_connected_members": ", ".join(n.title() for n in topn)})
@@ -272,7 +273,7 @@ def coauthor_charts(dataset, folder):
     for ax, i in zip(axes.flat, range(k)):
         cm = comms[i]
         sub = G.subgraph(cm)
-        keep = sorted(cm, key=lambda n: -sub.degree(n))[:45]
+        keep = sorted(cm, key=lambda n: (-sub.degree(n), n))[:45]
         sub = G.subgraph(keep)
         pos = nx.spring_layout(sub, seed=42, weight="weight", k=0.6)
         w = [0.4 + 0.25 * d["weight"] for _, _, d in sub.edges(data=True)]
@@ -545,6 +546,39 @@ def bench_charts(csv_paths, folder):
         fig.suptitle("Run time vs data size (%s)" % label, x=0.01, ha="left", fontweight="bold", fontsize=11)
         save(fig, os.path.join(folder, re.sub(r"[^A-Za-z0-9_.-]", "_", label)), "bench_datasize.png",
              "Where the lines cross, Spark starts to beat one computer.")
+
+    # setups side by side (e.g. one laptop vs several cloud VMs): scaling from 1 worker, per job
+    for dataset, g in med[med["mode"] == "spark"].groupby("dataset"):
+        labels = sorted(l for l, s in g.groupby("label") if 1 in set(s.workers) and s.workers.nunique() > 1)
+        if len(labels) < 2:
+            continue
+        colors = {l: SERIES[i % len(SERIES)] for i, l in enumerate(labels)}
+        top = int(g[g.label.isin(labels)].workers.max())
+        fig, axes = plt.subplots(1, 3, figsize=(13, 3.9), sharey=True)
+        for ax, j in zip(axes, ["topics", "coauthor", "terms"]):
+            ax.plot([1, top], [1, top], color=GRAY, lw=1.5, ls=(0, (4, 3)), label="ideal (linear)")
+            for l in labels:
+                s = g[(g.label == l) & (g.job == j)].set_index("workers").sort_index()["median"]
+                if 1 not in s.index:
+                    continue
+                sp = s.loc[1] / s
+                ax.plot(sp.index, sp.values, color=colors[l], marker="o", ms=6, mec="white", mew=1.5, label=l)
+                for n, v in sp.items():
+                    if n > 1:  # last point: label to the right; middle points: below, clear of the line
+                        last = n == sp.index[-1]
+                        ax.annotate("%.2fx" % v, (n, v), xytext=(6, -3) if last else (2, -14),
+                                    textcoords="offset points", fontsize=8, color=INK2)
+            ax.set_title(j, fontsize=10)
+            ax.set_xticks(range(1, top + 1))
+            ax.set_xlim(0.8, top + 0.5)
+            ax.set_ylim(0, top * 1.1)
+            ax.set_xlabel("Spark workers")
+        axes[0].set_ylabel("speedup vs 1 worker")
+        axes[0].legend(fontsize=8, loc="upper left")
+        fig.suptitle("Scaling: same jobs, different setups - %s" % dataset, x=0.01, ha="left",
+                     fontweight="bold", fontsize=11)
+        save(fig, os.path.join(folder, "compare"), "bench_compare_scaling_%s.png" % dataset,
+             "Speedup(N) = T(1 worker) / T(N workers) within each setup. Ideal = N.")
 
 
 # --------------------------------------------------------------------------- main

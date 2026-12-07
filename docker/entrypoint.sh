@@ -74,6 +74,15 @@ case "${ROLE}" in
     # e.g. worker1), so Spark can match tasks to the worker that stores the block
     # ("data locality"). With the default (IP address) every task ran as locality ANY.
     WORKER_HOST="${WORKER_HOST:-$(hostname)}"
+    # Cloud VMs (docker-compose.cloud.yml sets WORKER_HOST=reverse-dns): Spark's driver turns each
+    # HDFS block location (an IP) into a name with a reverse DNS lookup, which on Azure gives
+    # worker1.internal.cloudapp.net. The worker must register under exactly that name, otherwise
+    # the input stage runs as locality ANY (seen on Azure 7 Dec 2026; reads stayed local, label wrong).
+    if [ "${WORKER_HOST}" = "reverse-dns" ]; then
+      ip="$(hostname -I | awk '{print $1}')"
+      WORKER_HOST="$(getent hosts "${ip}" | awk '{print $2}')"
+      WORKER_HOST="${WORKER_HOST:-$(hostname)}"
+    fi
     spark-class org.apache.spark.deploy.worker.Worker \
       --host "${WORKER_HOST}" \
       --cores "${SPARK_WORKER_CORES}" --memory "${SPARK_WORKER_MEMORY}" \
