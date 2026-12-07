@@ -1,0 +1,20 @@
+| label | dataset | job | workers | cores | median_s | serial_s | speedup_vs_serial | speedup_vs_1worker | repeats |
+|---|---|---|---|---|---|---|---|---|---|
+| laptop-i7-13700HX | full | topics | 1 | 2 | 161.76 | 244.86 | 1.51 | 1.00 | 3 |
+| laptop-i7-13700HX | full | topics | 2 | 4 | 102.26 | 244.86 | 2.39 | 1.58 | 3 |
+| laptop-i7-13700HX | full | topics | 3 | 6 | 79.14 | 244.86 | 3.09 | 2.04 | 3 |
+| laptop-i7-13700HX | full | coauthor | 1 | 2 | 62.94 | 33.59 | 0.53 | 1.00 | 3 |
+| laptop-i7-13700HX | full | coauthor | 2 | 4 | 46.69 | 33.59 | 0.72 | 1.35 | 3 |
+| laptop-i7-13700HX | full | coauthor | 3 | 6 | 41.56 | 33.59 | 0.81 | 1.51 | 3 |
+| laptop-i7-13700HX | full | terms | 1 | 2 | 165.35 | 119.54 | 0.72 | 1.00 | 3 |
+| laptop-i7-13700HX | full | terms | 2 | 4 | 117.42 | 119.54 | 1.02 | 1.41 | 3 |
+| laptop-i7-13700HX | full | terms | 3 | 6 | 102.11 | 119.54 | 1.17 | 1.62 | 3 |
+| laptop-i7-13700HX | sample_10pct | topics | 3 | 6 | 13.69 | 24.11 | 1.76 | nan | 3 |
+| laptop-i7-13700HX | sample_10pct | coauthor | 3 | 6 | 7.95 | 2.75 | 0.35 | nan | 3 |
+| laptop-i7-13700HX | sample_10pct | terms | 3 | 6 | 14.66 | 11.65 | 0.79 | nan | 3 |
+| laptop-i7-13700HX | sample_25pct | topics | 3 | 6 | 23.62 | 60.19 | 2.55 | nan | 3 |
+| laptop-i7-13700HX | sample_25pct | coauthor | 3 | 6 | 14.04 | 7.04 | 0.50 | nan | 3 |
+| laptop-i7-13700HX | sample_25pct | terms | 3 | 6 | 28.25 | 29.36 | 1.04 | nan | 3 |
+| laptop-i7-13700HX | sample_50pct | topics | 3 | 6 | 42.21 | 118.88 | 2.82 | nan | 3 |
+| laptop-i7-13700HX | sample_50pct | coauthor | 3 | 6 | 22.71 | 15.76 | 0.69 | nan | 3 |
+| laptop-i7-13700HX | sample_50pct | terms | 3 | 6 | 51.74 | 58.69 | 1.13 | nan | 3 |

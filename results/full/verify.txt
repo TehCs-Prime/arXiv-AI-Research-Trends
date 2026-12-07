@@ -1,0 +1,5 @@
+verify dataset=full workers=4
+topics    IDENTICAL rows=3771      spark 68.7 s   serial 262.4 s
+coauthor  IDENTICAL rows=5116773   spark 77.1 s   serial 78.4 s
+terms     IDENTICAL rows=3012984   spark 104.0 s   serial 153.7 s
+RESULT: PASS
