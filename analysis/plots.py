@@ -479,36 +479,40 @@ def bench_charts(csv_paths, folder):
         ax.legend(fontsize=8)
         save(fig, sub, "bench_runtime.png", "Median of %d repeat(s); bars show min-max. Dashed: serial baseline." % rep)
 
-        fig, ax = plt.subplots(figsize=(7.5, 4.2))
-        ax.plot(workers, workers, color=GRAY, lw=1.5, ls=(0, (4, 3)), label="ideal (linear)")
-        for j in jobs:
-            s = spark[spark.job == j].set_index("workers").sort_index()["median"]
-            if workers[0] in s:
-                sp = s.loc[workers[0]] / s * workers[0]
-                ax.plot(sp.index, sp.values, color=colors[j], marker="o", ms=6, mec="white", mew=1.5, label=j)
-        ax.set_xticks(workers)
-        ax.set_xlabel("Spark workers")
-        ax.set_ylabel("speedup vs %d worker" % workers[0])
-        ax.set_ylim(0, max(workers) * 1.1)
-        ax.set_title("Speedup (scalability) - %s (%s)" % (dataset, label))
-        ax.legend(fontsize=8)
-        save(fig, sub, "bench_speedup.png", "Speedup(N) = T(%d worker) / T(N workers). Ideal = N." % workers[0])
+        scaling = len(workers) > 1 and workers[0] == 1  # speedup/efficiency need a 1-worker run to compare with
+        if not scaling:
+            print("  (%s: only %s worker(s) - no speedup/efficiency charts)" % (dataset, ", ".join(map(str, workers))))
+        if scaling:
+            fig, ax = plt.subplots(figsize=(7.5, 4.2))
+            ax.plot(workers, workers, color=GRAY, lw=1.5, ls=(0, (4, 3)), label="ideal (linear)")
+            for j in jobs:
+                s = spark[spark.job == j].set_index("workers").sort_index()["median"]
+                if workers[0] in s:
+                    sp = s.loc[workers[0]] / s * workers[0]
+                    ax.plot(sp.index, sp.values, color=colors[j], marker="o", ms=6, mec="white", mew=1.5, label=j)
+            ax.set_xticks(workers)
+            ax.set_xlabel("Spark workers")
+            ax.set_ylabel("speedup vs %d worker" % workers[0])
+            ax.set_ylim(0, max(workers) * 1.1)
+            ax.set_title("Speedup (scalability) - %s (%s)" % (dataset, label))
+            ax.legend(fontsize=8)
+            save(fig, sub, "bench_speedup.png", "Speedup(N) = T(%d worker) / T(N workers). Ideal = N." % workers[0])
 
-        fig, ax = plt.subplots(figsize=(7.5, 4.2))
-        ax.axhline(1, color=GRAY, lw=1.5, ls=(0, (4, 3)), label="ideal (100%)")
-        for j in jobs:
-            s = spark[spark.job == j].set_index("workers").sort_index()["median"]
-            if workers[0] in s:
-                eff = (s.loc[workers[0]] / s * workers[0]) / pd.Series(s.index, index=s.index)
-                ax.plot(eff.index, eff.values, color=colors[j], marker="o", ms=6, mec="white", mew=1.5, label=j)
-        ax.set_xticks(workers)
-        ax.set_xlabel("Spark workers")
-        ax.set_ylabel("parallel efficiency")
-        ax.set_ylim(0, 1.2)
-        ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
-        ax.set_title("Parallel efficiency - %s (%s)" % (dataset, label))
-        ax.legend(fontsize=8)
-        save(fig, sub, "bench_efficiency.png", "Efficiency(N) = Speedup(N) / N.")
+            fig, ax = plt.subplots(figsize=(7.5, 4.2))
+            ax.axhline(1, color=GRAY, lw=1.5, ls=(0, (4, 3)), label="ideal (100%)")
+            for j in jobs:
+                s = spark[spark.job == j].set_index("workers").sort_index()["median"]
+                if workers[0] in s:
+                    eff = (s.loc[workers[0]] / s * workers[0]) / pd.Series(s.index, index=s.index)
+                    ax.plot(eff.index, eff.values, color=colors[j], marker="o", ms=6, mec="white", mew=1.5, label=j)
+            ax.set_xticks(workers)
+            ax.set_xlabel("Spark workers")
+            ax.set_ylabel("parallel efficiency")
+            ax.set_ylim(0, 1.2)
+            ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
+            ax.set_title("Parallel efficiency - %s (%s)" % (dataset, label))
+            ax.legend(fontsize=8)
+            save(fig, sub, "bench_efficiency.png", "Efficiency(N) = Speedup(N) / N.")
 
         for j in jobs:
             s = spark[spark.job == j].set_index("workers").sort_index()
@@ -517,7 +521,7 @@ def bench_charts(csv_paths, folder):
                                 "cores": int(row.total_cores), "median_s": row["median"],
                                 "serial_s": serial.get(j, float("nan")),
                                 "speedup_vs_serial": serial.get(j, float("nan")) / row["median"],
-                                "speedup_vs_1worker": s["median"].iloc[0] / row["median"] * s.index[0],
+                                "speedup_vs_1worker": (s["median"].loc[1] / row["median"]) if 1 in s.index else float("nan"),
                                 "repeats": int(row["count"])})
     if summary:
         save_table(pd.DataFrame(summary), folder, "bench_summary", floatfmt=".2f")
