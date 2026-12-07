@@ -1,0 +1,6 @@
+WARNING: Docker has 11.7 GB RAM; 4 workers may need about 11.7 GB. Jobs could fail.
+         Give Docker more memory (see README: 'WSL memory') or use fewer workers.
+Starting master + 4 worker(s) (each: 2 CPUs, 2560m RAM, Spark 2 cores / 1g) ...
+  waiting for HDFS NameNode .... ok
+  waiting for HDFS to leave safe mode ........... ok
+Cluster ready: Spark Master UI http://localhost:8080 | HDFS UI http://localhost:9870 | finished jobs http://localhost:18080

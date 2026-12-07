@@ -1,0 +1,3 @@
+input papers: 3283256 (14 s)
+   25%     820368 papers   1441.4 MB  I:\USM\Year4\Sem1\CST435-Cloud\Assignments\Assignment 2\data\sample_25pct.jsonl
+   50%    1640963 papers   2883.3 MB  I:\USM\Year4\Sem1\CST435-Cloud\Assignments\Assignment 2\data\sample_50pct.jsonl

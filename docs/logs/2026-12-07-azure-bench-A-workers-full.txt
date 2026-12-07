@@ -1,0 +1,39 @@
+Benchmark 'azure-2vm': datasets ['full'], jobs ['topics', 'coauthor', 'terms'], workers [2, 1], 3 repeats -> 27 runs. Results: /home/azureuser/arXiv-AI-Research-Trends/results/benchmark.csv
+
+== serial baseline (1 CPU)
+  serial topics   full         workers=0 repeat=1  694.01 s
+  serial topics   full         workers=0 repeat=2  691.48 s
+  serial topics   full         workers=0 repeat=3  693.35 s
+  serial coauthor full         workers=0 repeat=1  104.50 s
+  serial coauthor full         workers=0 repeat=2  103.31 s
+  serial coauthor full         workers=0 repeat=3  107.00 s
+  serial terms    full         workers=0 repeat=1  392.13 s
+  serial terms    full         workers=0 repeat=2  392.98 s
+  serial terms    full         workers=0 repeat=3  397.00 s
+
+== Spark with 2 worker(s)
+  (multi-machine: --conf spark.executor.cores=2 --conf spark.cores.max=4)
+  spark  topics   full         workers=2 repeat=1  269.00 s
+  spark  topics   full         workers=2 repeat=2  268.32 s
+  spark  topics   full         workers=2 repeat=3  267.92 s
+  spark  coauthor full         workers=2 repeat=1  119.93 s
+  spark  coauthor full         workers=2 repeat=2  118.64 s
+  spark  coauthor full         workers=2 repeat=3  119.84 s
+  spark  terms    full         workers=2 repeat=1  313.44 s
+  spark  terms    full         workers=2 repeat=2  317.08 s
+  spark  terms    full         workers=2 repeat=3  314.63 s
+
+== Spark with 1 worker(s)
+  (multi-machine: --conf spark.executor.cores=2 --conf spark.cores.max=2)
+  spark  topics   full         workers=1 repeat=1  520.96 s
+  spark  topics   full         workers=1 repeat=2  521.46 s
+  spark  topics   full         workers=1 repeat=3  521.34 s
+  spark  coauthor full         workers=1 repeat=1  190.24 s
+  spark  coauthor full         workers=1 repeat=2  189.20 s
+  spark  coauthor full         workers=1 repeat=3  186.98 s
+  spark  terms    full         workers=1 repeat=1  540.42 s
+  spark  terms    full         workers=1 repeat=2  536.78 s
+  spark  terms    full         workers=1 repeat=3  537.79 s
+
+Benchmark finished. Results appended to /home/azureuser/arXiv-AI-Research-Trends/results/benchmark.csv
+Next: python run.py plots

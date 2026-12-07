@@ -1,0 +1,19 @@
+partitions=5   plain      toLocalIterator  rows=212883  17.03s
+partitions=5   plain      collect          rows=212883  12.32s
+partitions=5   in-mapper  toLocalIterator  rows=212883  27.30s
+partitions=5   in-mapper  collect          rows=212883  23.09s
+partitions=12  plain      toLocalIterator  rows=212883  18.97s
+partitions=12  plain      collect          rows=212883  13.62s
+partitions=12  in-mapper  toLocalIterator  rows=212883  17.08s
+partitions=12  in-mapper  collect          rows=212883  13.62s
+Safe mode is OFF
+worker registered as: worker1
+worker registered as: worker2
+partitions=5   plain      collect          rows=212883  19.86s
+partitions=5   plain      toLocalIterator  rows=212883  15.70s
+partitions=5   plain      prefetch         rows=212883  14.53s
+task 0 host worker2  dur 3.4s locality NODE_LOCAL
+task 1 host worker2  dur 5.7s locality ANY
+task 2 host worker1  dur 10.1s locality ANY
+task 3 host worker1  dur 12.0s locality ANY
+task 4 host worker2  dur 7.1s locality ANY

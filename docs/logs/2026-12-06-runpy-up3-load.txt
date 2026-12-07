@@ -1,0 +1,25 @@
+WARNING: Docker has 7.6 GB RAM; 3 workers may need about 9.4 GB. Jobs could fail.
+         Give Docker more memory (see README: 'WSL memory') or use fewer workers.
+Starting master + 3 worker(s) (each: 2 CPUs, 2560m RAM, Spark 2 cores / 1g) ...
+Cluster ready: Spark Master UI http://localhost:8080 | HDFS UI http://localhost:9870 | finished jobs http://localhost:18080
+NOTE: replication 3. Every worker should hold every block for fair benchmarks, so load
+      while ALL the workers you will benchmark with are running (e.g. up --workers 4).
+
+[sample_01pct] ../data/sample_01pct.jsonl (56.8 MB) -> hdfs:/data/sample_01pct.jsonl  (replication 3, block size 32m)
+  HDFS will use about 0.2 GB of disk in total (size x replication).
+  copy 1 s, HDFS put 3 s. Status: HEALTHY Total blocks (validated): 2 (avg. block size 28378437 B)
+
+[sample_10pct] ../data/sample_10pct.jsonl (576.8 MB) -> hdfs:/data/sample_10pct.jsonl  (replication 3, block size 32m)
+  HDFS will use about 1.7 GB of disk in total (size x replication).
+  copy 3 s, HDFS put 5 s. Status: HEALTHY Total blocks (validated): 18 (avg. block size 32042830 B)
+
+Loaded. Next: python run.py verify --dataset sample_10pct
+NAME                                 IMAGE                 COMMAND                  SERVICE   CREATED              STATUS              PORTS
+arxiv-ai-research-trends-master-1    arxiv-trends:latest   "/usr/bin/tini -- /u…"   master    About a minute ago   Up About a minute   0.0.0.0:4040->4040/tcp, [::]:4040->4040/tcp, 0.0.0.0:7077->7077/tcp, [::]:7077->7077/tcp, 0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp, 0.0.0.0:9000->9000/tcp, [::]:9000->9000/tcp, 0.0.0.0:9870->9870/tcp, [::]:9870->9870/tcp, 0.0.0.0:18080->18080/tcp, [::]:18080->18080/tcp
+arxiv-ai-research-trends-worker1-1   arxiv-trends:latest   "/usr/bin/tini -- /u…"   worker1   About a minute ago   Up About a minute   4040/tcp, 7077/tcp, 8080-8081/tcp, 9000/tcp, 9864/tcp, 9866-9867/tcp, 9870/tcp, 18080/tcp
+arxiv-ai-research-trends-worker2-1   arxiv-trends:latest   "/usr/bin/tini -- /u…"   worker2   About a minute ago   Up About a minute   4040/tcp, 7077/tcp, 8080-8081/tcp, 9000/tcp, 9864/tcp, 9866-9867/tcp, 9870/tcp, 18080/tcp
+arxiv-ai-research-trends-worker3-1   arxiv-trends:latest   "/usr/bin/tini -- /u…"   worker3   22 seconds ago       Up 22 seconds       4040/tcp, 7077/tcp, 8080-8081/tcp, 9000/tcp, 9864/tcp, 9866-9867/tcp, 9870/tcp, 18080/tcp
+
+Spark alive workers : 3
+HDFS live DataNodes : 3
+Datasets in HDFS    : sample_01pct (56.8 MB, replication 3), sample_10pct (576.8 MB, replication 3), tiny (0.0 MB, replication 2)

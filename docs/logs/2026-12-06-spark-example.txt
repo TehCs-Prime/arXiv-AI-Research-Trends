@@ -1,0 +1,43 @@
+﻿===== Versions =====
+openjdk version "17.0.21.1" 2026-11-17
+Hadoop 3.5.0
+Spark version 4.1.4
+Python 3.12.3
+
+===== HDFS: live DataNodes =====
+Configured Capacity: 2162202353664 (1.97 TB)
+Live datanodes (2):
+Name: 172.18.0.3:9866 (arxiv-ai-research-trends-worker2-1.arxiv-ai-research-trends_default)
+Hostname: worker2
+Configured Capacity: 1081101176832 (1006.85 GB)
+Name: 172.18.0.4:9866 (arxiv-ai-research-trends-worker1-1.arxiv-ai-research-trends_default)
+Hostname: worker1
+Configured Capacity: 1081101176832 (1006.85 GB)
+
+===== HDFS: put a test file =====
+Found 1 items
+-rw-r--r--   1 root supergroup      12845 2026-12-06 09:10 /test/README.md
+
+===== Spark example 1: SparkPi (Scala, built-in) =====
+Pi is roughly 3.1423883142388314
+real	0m5.676s
+user	0m7.845s
+sys	0m0.627s
+
+===== Spark example 2: pi.py (PySpark, runs Python on the workers) =====
+Pi is roughly 3.146480
+real	0m7.599s
+user	0m7.865s
+sys	0m0.557s
+
+===== Spark example 3: wordcount.py reading from HDFS =====
+Spark: 15
+a: 8
+and: 9
+of: 5
+the: 23
+real	0m8.680s
+user	0m9.236s
+sys	0m0.753s
+
+CLUSTER CHECK PASSED

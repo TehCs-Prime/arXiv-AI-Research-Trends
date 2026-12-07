@@ -1,0 +1,9 @@
+== Serial topics
+keys=2672 output=results/dev/sample_10pct/topics_serial.tsv
+JOB_TIME_SECONDS=85.52
+== Serial coauthor
+pairs=715136 output=results/dev/sample_10pct/coauthor_serial.tsv
+JOB_TIME_SECONDS=40.09
+== Compare (sorted)
+topics: IDENTICAL (2672 rows)
+coauthor: IDENTICAL (715136 rows)

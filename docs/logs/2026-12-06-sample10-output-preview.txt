@@ -1,0 +1,109 @@
+Months covered: 1993-11 -> 2026-12 ( 2026-12 is partial: dataset updated 2026-12-05 )
+
+AI papers per year (10% sample):
+year
+2012      309
+2013      410
+2014      444
+2015      611
+2016     1019
+2017     1516
+2018     2268
+2019     3246
+2020     4377
+2021     4862
+2022     5340
+2023     6720
+2024     8680
+2025    10834
+2026    13499
+
+% of AI papers mentioning each topic:
+year                             2014  2016  2018  2020  2022  2024  2026
+topic                                                                    
+large language models             0.0   0.0   0.0   0.0   1.4  22.1  28.4
+transformers                      0.2   0.1   0.8   5.7  10.5  14.1  11.4
+reinforcement learning            1.8   3.1   5.9   6.5   6.2   6.0   7.8
+vision-language models            0.0   0.0   0.1   0.1   0.5   4.0   7.7
+few-shot and meta-learning        0.5   0.5   1.2   2.9   4.7   5.8   4.8
+explainable ai                    0.7   1.4   2.3   3.0   3.7   4.6   3.8
+diffusion models                  0.0   0.1   0.0   0.0   1.0   5.6   3.3
+self-supervised learning          0.0   0.2   0.3   2.4   5.7   4.2   2.8
+retrieval-augmented generation    0.0   0.0   0.0   0.0   0.1   1.5   2.3
+convolutional networks            3.2  12.0  13.1   9.8   6.8   3.9   2.3
+bayesian methods                  7.4   5.7   4.5   3.6   3.0   2.4   2.2
+graph neural networks             0.0   0.0   0.5   2.3   3.5   2.6   1.4
+federated learning                0.0   0.0   0.2   1.1   2.1   1.9   1.0
+recurrent networks                0.5   8.0   5.7   3.8   2.5   1.5   1.0
+adversarial robustness            0.0   0.2   2.2   2.2   1.9   1.6   0.8
+knowledge distillation            0.0   0.0   0.3   0.7   1.3   1.0   0.6
+generative adversarial networks   0.2   1.0   3.7   3.1   2.1   1.2   0.5
+neural architecture search        0.0   0.1   0.3   0.7   0.5   0.3   0.2
+quantum machine learning          0.0   0.0   0.0   0.1   0.2   0.1   0.2
+support vector machines           4.1   2.9   1.8   0.9   0.7   0.5   0.2
+
+Biggest risers 2020->2026 (percentage points):
+topic
+large language models             28.4
+vision-language models             7.6
+transformers                       5.7
+diffusion models                   3.3
+retrieval-augmented generation     2.3
+
+Biggest fallers 2020->2026 (percentage points):
+topic
+convolutional networks            -7.5
+recurrent networks                -2.8
+generative adversarial networks   -2.6
+adversarial robustness            -1.4
+bayesian methods                  -1.4
+
+Peak year per topic:
+topic
+bayesian methods                   2012
+support vector machines            2014
+recurrent networks                 2016
+convolutional networks             2017
+adversarial robustness             2019
+neural architecture search         2019
+generative adversarial networks    2019
+self-supervised learning           2022
+knowledge distillation             2022
+federated learning                 2022
+graph neural networks              2022
+quantum machine learning           2023
+transformers                       2024
+few-shot and meta-learning         2024
+diffusion models                   2024
+large language models              2025
+reinforcement learning             2025
+retrieval-augmented generation     2025
+explainable ai                     2025
+vision-language models             2026
+
+Co-author pairs: 715136 | pairs with >=2 joint papers: 56318 | >=5: 1800
+
+Top 8 pairs:
+          author_a       author_b  count
+           hang su        jun zhu     23
+       maosong sun    zhiyuan liu     22
+          jie zhou       jiwen lu     21
+ danda pani paudel   luc van gool     21
+fahad shahbaz khan    salman khan     21
+         wenyu liu  xinggang wang     20
+          qi zhang xuanjing huang     20
+       ji-rong wen wayne xin zhao     19
+
+Authors: 155396 | most distinct co-authors:
+  yang liu                  1020
+  wei wang                  670
+  wei zhang                 549
+  jian yang                 499
+  hao li                    498
+  hao chen                  496
+  hao wang                  483
+  wei liu                   480
+
+Connected groups: 7942 | largest: 123351 authors (79%)
+
+chart: /opt/work/results/dev/sample_10pct/preview_topic_share.png

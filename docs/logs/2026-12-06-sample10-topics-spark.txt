@@ -1,0 +1,4 @@
+Safe mode is OFF
+partitions=5 keys=2672 output=results/dev/sample_10pct/topics_spark.tsv
+JOB_TIME_SECONDS=14.50
+TOTAL_TIME_SECONDS=16.36

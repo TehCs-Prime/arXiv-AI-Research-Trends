@@ -1,0 +1,18 @@
+
+[full] ../data/arxiv-metadata-oai-snapshot.json (5776.8 MB) -> hdfs:/data/full.jsonl  (replication 4, block size 32m)
+  HDFS will use about 23.1 GB of disk in total (size x replication).
+  copy 20 s, HDFS put 65 s. Status: HEALTHY Total blocks (validated): 173 (avg. block size 33392029 B)
+
+[sample_10pct] ../data/sample_10pct.jsonl (576.8 MB) -> hdfs:/data/sample_10pct.jsonl  (replication 4, block size 32m)
+  HDFS will use about 2.3 GB of disk in total (size x replication).
+  copy 3 s, HDFS put 6 s. Status: HEALTHY Total blocks (validated): 18 (avg. block size 32042830 B)
+
+[sample_25pct] ../data/sample_25pct.jsonl (1441.4 MB) -> hdfs:/data/sample_25pct.jsonl  (replication 4, block size 32m)
+  HDFS will use about 5.8 GB of disk in total (size x replication).
+  copy 6 s, HDFS put 13 s. Status: HEALTHY Total blocks (validated): 43 (avg. block size 33520858 B)
+
+[sample_50pct] ../data/sample_50pct.jsonl (2883.3 MB) -> hdfs:/data/sample_50pct.jsonl  (replication 4, block size 32m)
+  HDFS will use about 11.5 GB of disk in total (size x replication).
+  copy 13 s, HDFS put 43 s. Status: HEALTHY Total blocks (validated): 86 (avg. block size 33526317 B)
+
+Loaded. Next: python run.py verify --dataset sample_50pct

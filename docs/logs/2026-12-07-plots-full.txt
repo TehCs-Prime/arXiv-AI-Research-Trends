@@ -1,0 +1,23 @@
+Results charts for dataset 'full' -> results/charts/full
+  chart  results/charts/full/topics_ai_papers_per_year.png
+  chart  results/charts/full/topics_heatmap.png
+  chart  results/charts/full/topics_rising.png
+  chart  results/charts/full/topics_falling.png
+  chart  results/charts/full/topics_small_multiples.png
+  table  results/charts/full/topics_trend_table.csv (+ .md)
+  chart  results/charts/full/coauthor_top_pairs.png
+  table  results/charts/full/coauthor_top_pairs.csv (+ .md)
+  chart  results/charts/full/coauthor_most_connected.png
+  graph  results/charts/full/coauthor_graph.gexf (open in Gephi)
+  table  results/charts/full/coauthor_communities.csv (+ .md)
+  chart  results/charts/full/coauthor_communities.png
+  network: 157023 authors, 515214 repeat-collaboration links, 7364 communities
+  chart  results/charts/full/terms_rising.png
+  table  results/charts/full/terms_rising.csv (+ .md)
+  chart  results/charts/full/terms_falling.png
+  table  results/charts/full/terms_falling.csv (+ .md)
+  table  results/charts/full/terms_brand_new.csv (+ .md)
+  chart  results/charts/full/terms_github_links.png
+Benchmark charts -> results/charts/benchmark
+  (no results/benchmark.csv - run `python run.py bench` first)
+Charts and tables are in results/charts/

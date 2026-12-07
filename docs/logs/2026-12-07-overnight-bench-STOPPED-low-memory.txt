@@ -1,0 +1,10 @@
+Starting master + 4 worker(s) (each: 2 CPUs, 2560m RAM, Spark 2 cores / 1g) ...
+Benchmark 'laptop-i7-13700HX': datasets ['full'], jobs ['topics', 'coauthor', 'terms'], workers [4, 3, 2, 1], 3 repeats -> 45 runs. Results: I:\USM\Year4\Sem1\CST435-Cloud\Assignments\Assignment 2\arXiv-AI-Research-Trends\results\benchmark.csv
+
+== serial baseline (1 CPU)
+  serial topics   full         workers=0 repeat=1  256.50 s
+  serial topics   full         workers=0 repeat=2  267.44 s
+  serial topics   full         workers=0 repeat=3  278.07 s
+  serial coauthor full         workers=0 repeat=1  65.56 s
+  serial coauthor full         workers=0 repeat=2  42.47 s
+  serial coauthor full         workers=0 repeat=3  48.42 s

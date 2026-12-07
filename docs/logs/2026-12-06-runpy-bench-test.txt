@@ -1,0 +1,32 @@
+WARNING: Docker has 7.6 GB RAM; 3 workers may need about 9.4 GB. Jobs could fail.
+         Give Docker more memory (see README: 'WSL memory') or use fewer workers.
+Starting master + 3 worker(s) (each: 2 CPUs, 2560m RAM, Spark 2 cores / 1g) ...
+Benchmark 'dev-test': datasets ['sample_10pct'], jobs ['topics', 'terms'], workers [3, 2, 1], 1 repeats -> 8 runs. Results: I:\USM\Year4\Sem1\CST435-Cloud\Assignments\Assignment 2\arXiv-AI-Research-Trends\results\dev\bench-test.csv
+
+== serial baseline (1 CPU)
+  serial topics   sample_10pct workers=0 repeat=1  24.33 s
+  serial terms    sample_10pct workers=0 repeat=1  12.70 s
+
+== Spark with 3 worker(s)
+WARNING: Docker has 7.6 GB RAM; 3 workers may need about 9.4 GB. Jobs could fail.
+         Give Docker more memory (see README: 'WSL memory') or use fewer workers.
+Starting master + 3 worker(s) (each: 2 CPUs, 2560m RAM, Spark 2 cores / 1g) ...
+  spark  topics   sample_10pct workers=3 repeat=1  11.90 s
+  spark  terms    sample_10pct workers=3 repeat=1  14.48 s
+
+== Spark with 2 worker(s)
+Stopping worker3 ...
+Starting master + 2 worker(s) (each: 2 CPUs, 2560m RAM, Spark 2 cores / 1g) ...
+  waiting for 2 HDFS DataNode(s) ................ ok
+  spark  topics   sample_10pct workers=2 repeat=1  14.44 s
+  spark  terms    sample_10pct workers=2 repeat=1  16.11 s
+
+== Spark with 1 worker(s)
+Stopping worker2 ...
+Starting master + 1 worker(s) (each: 2 CPUs, 2560m RAM, Spark 2 cores / 1g) ...
+  waiting for 1 HDFS DataNode(s) ............... ok
+  spark  topics   sample_10pct workers=1 repeat=1  21.73 s
+  spark  terms    sample_10pct workers=1 repeat=1  22.08 s
+
+Benchmark finished. Results appended to I:\USM\Year4\Sem1\CST435-Cloud\Assignments\Assignment 2\arXiv-AI-Research-Trends\results\dev\bench-test.csv
+Next: python run.py plots

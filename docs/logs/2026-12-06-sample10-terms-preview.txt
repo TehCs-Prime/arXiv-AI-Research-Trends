@@ -1,0 +1,30 @@
+Fastest RISING terms 2021 -> 2025 (share of AI papers, >=30 papers in 2025 in the 10% sample):
+  language models                    2018  0.57%  2021  2.57%  2025 26.03%
+  large language                     2018  0.00%  2021  0.23%  2025 23.66%
+  large language models              2018  0.00%  2021  0.21%  2025 20.67%
+  models llms                        2018  0.00%  2021  0.00%  2025 14.72%
+  language models llms               2018  0.00%  2021  0.00%  2025 14.70%
+  fine tuning                        2018  0.93%  2021  2.26%  2025  8.03%
+  real world                         2018  9.13%  2021  9.95%  2025 15.65%
+  github com                         2018  2.29%  2021  8.35%  2025 13.37%
+  https github                       2018  1.94%  2021  8.21%  2025 13.10%
+  https github com                   2018  1.94%  2021  8.21%  2025 13.09%
+  vision language                    2018  0.00%  2021  0.21%  2025  4.73%
+  available at https                 2018  1.15%  2021  5.66%  2025 10.16%
+
+Fastest FALLING terms 2018 -> 2025:
+  neural networks                    2018 18.87%  2021 14.64%  2025  7.25%
+  neural network                     2018 16.14%  2021 12.26%  2025  5.33%
+  convolutional neural               2018 10.10%  2021  5.10%  2025  1.86%
+  deep neural                        2018  9.13%  2021  6.50%  2025  1.71%
+  deep learning                      2018 13.40%  2021 13.06%  2025  7.57%
+  deep neural networks               2018  6.48%  2021  4.30%  2025  1.30%
+  convolutional neural networks      2018  6.04%  2021  2.96%  2025  1.08%
+  convolutional neural network       2018  5.34%  2021  2.32%  2025  0.83%
+  machine learning                   2018 11.29%  2021 12.81%  2025  8.30%
+  deep convolutional                 2018  3.00%  2021  0.97%  2025  0.14%
+  generative adversarial             2018  3.31%  2021  2.14%  2025  0.49%
+  recurrent neural                   2018  2.95%  2021  1.19%  2025  0.28%
+
+Brand-new terms (almost absent 2018-2021, >=25 papers in 2025):
+  models llms, language models llms, large language model, vision language models, foundation models, chain of thought, augmented generation, models vlms, language models vlms, multimodal large, retrieval augmented generation, model llm, language model llm, multimodal large language, reasoning capabilities, generation rag, augmented generation rag, language models mllms, models mllms, findings highlight, supervised fine, supervised fine tuning, gaussian splatting, foundation model, reasoning models

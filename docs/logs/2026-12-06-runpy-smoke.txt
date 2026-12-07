@@ -1,0 +1,111 @@
+== 1/4 unit tests (on this computer, no Docker)
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.003s
+
+OK
+
+== 2/4 build image + start cluster with 2 workers (first build: ~5-10 min)
+ Image arxiv-trends:latest Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 657B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 3.22kB 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/eclipse-temurin:17-jre-noble
+#3 ...
+
+#4 [auth] library/eclipse-temurin:pull token for registry-1.docker.io
+#4 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/eclipse-temurin:17-jre-noble
+#3 DONE 1.7s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 112B done
+#5 DONE 0.0s
+
+#6 [ 1/11] FROM docker.io/library/eclipse-temurin:17-jre-noble@sha256:115348f555cbf3025f5e4815e942538d642038a74976b6236cd6130f3b039004
+#6 resolve docker.io/library/eclipse-temurin:17-jre-noble@sha256:115348f555cbf3025f5e4815e942538d642038a74976b6236cd6130f3b039004 0.0s done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 4.38kB done
+#7 DONE 0.0s
+
+#8 [ 5/11] RUN set -eux;     if [ "amd64" = "arm64" ]; then HFILE="hadoop-3.5.0-aarch64.tar.gz";     else HFILE="hadoop-3.5.0.tar.gz"; fi;     fetch-apache.sh "hadoop/common/hadoop-3.5.0" "${HFILE}" /tmp/hadoop.tgz;     mkdir -p "/opt/hadoop";     tar -xzf /tmp/hadoop.tgz -C "/opt/hadoop" --strip-components=1;     rm -rf /tmp/hadoop.tgz "/opt/hadoop/share/doc"
+#8 CACHED
+
+#9 [ 6/11] RUN set -eux;     fetch-apache.sh "spark/spark-4.1.4" "spark-4.1.4-bin-hadoop3.tgz" /tmp/spark.tgz;     mkdir -p "/opt/spark";     tar -xzf /tmp/spark.tgz -C "/opt/spark" --strip-components=1;     rm -rf /tmp/spark.tgz "/opt/spark/R"
+#9 CACHED
+
+#10 [ 4/11] RUN sed -i 's/\r$//' /usr/local/bin/fetch-apache.sh && chmod +x /usr/local/bin/fetch-apache.sh
+#10 CACHED
+
+#11 [ 7/11] COPY docker/conf/spark-defaults.conf /opt/spark/conf/spark-defaults.conf
+#11 CACHED
+
+#12 [ 3/11] COPY docker/fetch-apache.sh /usr/local/bin/fetch-apache.sh
+#12 CACHED
+
+#13 [ 2/11] RUN apt-get update  && apt-get install -y --no-install-recommends       python3 python3-pandas python3-matplotlib python3-networkx       procps tini curl ca-certificates  && rm -rf /var/lib/apt/lists/*
+#13 CACHED
+
+#14 [ 8/11] COPY docker/conf/log4j2.properties /opt/spark/conf/log4j2.properties
+#14 CACHED
+
+#15 [ 9/11] COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+#15 DONE 0.0s
+
+#16 [10/11] RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh && chmod +x /usr/local/bin/entrypoint.sh  && echo "export JAVA_HOME=/opt/java/openjdk" >> /opt/hadoop/etc/hadoop/hadoop-env.sh  && mkdir -p /data/hdfs/spark-events /opt/work
+#16 DONE 0.5s
+
+#17 [11/11] WORKDIR /opt/work
+#17 DONE 0.0s
+
+#18 exporting to image
+#18 exporting layers 0.1s done
+#18 exporting manifest sha256:ec8e3e02c683fef0ab676474a26ba3b318f95a376ad369224d35d41aa714f210 0.0s done
+#18 exporting config sha256:b72adb10b24572441b8b930a2b171dfa73de5d140eb8ee4af53046ef508a8458 0.0s done
+#18 exporting attestation manifest sha256:510fbe823b12dc0dc5361d3be3e2190da3cc9c665da90bcfd592c410ccce3f10 0.0s done
+#18 exporting manifest list sha256:5151508c2a3410bd86aea930602a17de615654d08fe333f77440bd494f3bd12d done
+#18 naming to docker.io/library/arxiv-trends:latest done
+#18 unpacking to docker.io/library/arxiv-trends:latest 0.1s done
+#18 DONE 0.2s
+
+#19 resolving provenance for metadata file
+#19 DONE 0.0s
+ Image arxiv-trends:latest Built 
+Starting master + 2 worker(s) (each: 2 CPUs, 2560m RAM, Spark 2 cores / 1g) ...
+  waiting for HDFS NameNode .... ok
+  waiting for HDFS to leave safe mode .......... ok
+Cluster ready: Spark Master UI http://localhost:8080 | HDFS UI http://localhost:9870 | finished jobs http://localhost:18080
+
+== 3/4 load the tiny test dataset
+NOTE: replication 2. Every worker should hold every block for fair benchmarks, so load
+      while ALL the workers you will benchmark with are running (e.g. up --workers 4).
+
+[tiny] I:\USM\Year4\Sem1\CST435-Cloud\Assignments\Assignment 2\arXiv-AI-Research-Trends\tests\fixtures\tiny.jsonl (0.0 MB) -> hdfs:/data/tiny.jsonl  (replication 2, block size 32m)
+  HDFS will use about 0.0 GB of disk in total (size x replication).
+  copy 0 s, HDFS put 3 s. Status: HEALTHY Total blocks (validated): 1 (avg. block size 4977 B)
+
+Loaded. Next: python run.py verify --dataset tiny
+
+== 4/4 run all jobs on Spark and serially, compare
+[topics] Spark ...
+[topics] serial ...
+[coauthor] Spark ...
+[coauthor] serial ...
+[terms] Spark ...
+[terms] serial ...
+
+verify dataset=tiny workers=2
+topics    IDENTICAL rows=11        spark 3.8 s   serial 0.0 s
+coauthor  IDENTICAL rows=5         spark 3.2 s   serial 0.0 s
+terms     IDENTICAL rows=5         spark 3.2 s   serial 0.0 s
+RESULT: PASS
+
+SMOKE TEST PASSED: the cluster works on this computer.

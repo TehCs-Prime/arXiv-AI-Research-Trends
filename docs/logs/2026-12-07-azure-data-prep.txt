@@ -1,0 +1,61 @@
++ cd /home/azureuser/arXiv-AI-Research-Trends/data
++ python3 -c 'import zipfile; zipfile.ZipFile("arxiv.zip").extractall(".")'
+
+real	0m51.863s
+user	0m38.268s
+sys	0m5.294s
++ ls -l
+total 7510644
+-rw-rw-r-- 1 azureuser azureuser 5776821150 Dec  7 08:25 arxiv-metadata-oai-snapshot.json
+-rw-rw-r-- 1 azureuser azureuser 1914064983 Dec  7 08:24 arxiv.zip
++ cd ..
++ python3 run.py sample --data data/arxiv-metadata-oai-snapshot.json --percent 10 25 50
+input papers: 3283256 (56 s)
+   10%     327970 papers    576.8 MB  /home/azureuser/arXiv-AI-Research-Trends/data/sample_10pct.jsonl
+   25%     820368 papers   1441.4 MB  /home/azureuser/arXiv-AI-Research-Trends/data/sample_25pct.jsonl
+   50%    1640963 papers   2883.3 MB  /home/azureuser/arXiv-AI-Research-Trends/data/sample_50pct.jsonl
+
+real	0m57.779s
+user	0m16.316s
+sys	0m10.179s
++ wc -l data/arxiv-metadata-oai-snapshot.json data/sample_10pct.jsonl data/sample_25pct.jsonl data/sample_50pct.jsonl
+    3283256 data/arxiv-metadata-oai-snapshot.json
+     327970 data/sample_10pct.jsonl
+     820368 data/sample_25pct.jsonl
+    1640963 data/sample_50pct.jsonl
+    6072557 total
++ python3 run.py load --data data/arxiv-metadata-oai-snapshot.json data/sample_10pct.jsonl data/sample_25pct.jsonl data/sample_50pct.jsonl
+
+[full] data/arxiv-metadata-oai-snapshot.json (5776.8 MB) -> hdfs:/data/full.jsonl  (replication 2, block size 32m)
+  HDFS will use about 11.6 GB of disk in total (size x replication).
+  copy 58 s, HDFS put 62 s. Status: HEALTHY Total blocks (validated): 173 (avg. block size 33392029 B)
+
+[sample_10pct] data/sample_10pct.jsonl (576.8 MB) -> hdfs:/data/sample_10pct.jsonl  (replication 2, block size 32m)
+  HDFS will use about 1.2 GB of disk in total (size x replication).
+  copy 4 s, HDFS put 14 s. Status: HEALTHY Total blocks (validated): 18 (avg. block size 32042830 B)
+
+[sample_25pct] data/sample_25pct.jsonl (1441.4 MB) -> hdfs:/data/sample_25pct.jsonl  (replication 2, block size 32m)
+  HDFS will use about 2.9 GB of disk in total (size x replication).
+  copy 12 s, HDFS put 20 s. Status: HEALTHY Total blocks (validated): 43 (avg. block size 33520858 B)
+
+[sample_50pct] data/sample_50pct.jsonl (2883.3 MB) -> hdfs:/data/sample_50pct.jsonl  (replication 2, block size 32m)
+  HDFS will use about 5.8 GB of disk in total (size x replication).
+  copy 31 s, HDFS put 35 s. Status: HEALTHY Total blocks (validated): 86 (avg. block size 33526317 B)
+
+Loaded. Next: python run.py verify --dataset sample_50pct
+
+real	4m19.301s
+user	0m15.360s
+sys	0m26.608s
++ python3 run.py status
+NAME                                IMAGE                 COMMAND                  SERVICE   CREATED          STATUS          PORTS
+arxiv-ai-research-trends-master-1   arxiv-trends:latest   "/usr/bin/tini -- /u…"   master    11 minutes ago   Up 11 minutes   
+
+Spark alive workers : 2  (worker1, worker2)
+HDFS live DataNodes : 2
+Datasets in HDFS    : full (5776.8 MB, replication 2), sample_10pct (576.8 MB, replication 2), sample_25pct (1441.4 MB, replication 2), sample_50pct (2883.3 MB, replication 2)
++ df -h /
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root        61G   30G   32G  49% /
++ echo PREP_DONE
+PREP_DONE

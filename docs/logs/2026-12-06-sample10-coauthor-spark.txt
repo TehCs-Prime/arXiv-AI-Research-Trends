@@ -1,0 +1,3 @@
+partitions=5 pairs=715136 output=results/dev/sample_10pct/coauthor_spark.tsv
+JOB_TIME_SECONDS=12.88
+TOTAL_TIME_SECONDS=14.27

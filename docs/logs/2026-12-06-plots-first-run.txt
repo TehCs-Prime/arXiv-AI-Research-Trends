@@ -1,0 +1,26 @@
+Results charts for dataset 'sample_10pct' -> results/charts/sample_10pct
+  chart  results/charts/sample_10pct/topics_ai_papers_per_year.png
+  chart  results/charts/sample_10pct/topics_heatmap.png
+  chart  results/charts/sample_10pct/topics_rising.png
+  chart  results/charts/sample_10pct/topics_falling.png
+  chart  results/charts/sample_10pct/topics_small_multiples.png
+  table  results/charts/sample_10pct/topics_trend_table.csv (+ .md)
+  chart  results/charts/sample_10pct/coauthor_top_pairs.png
+  table  results/charts/sample_10pct/coauthor_top_pairs.csv (+ .md)
+  chart  results/charts/sample_10pct/coauthor_most_connected.png
+  graph  results/charts/sample_10pct/coauthor_graph.gexf (open in Gephi)
+  table  results/charts/sample_10pct/coauthor_communities.csv (+ .md)
+  chart  results/charts/sample_10pct/coauthor_communities.png
+  network: 10569 authors, 12753 repeat-collaboration links, 2051 communities
+  chart  results/charts/sample_10pct/terms_rising.png
+  table  results/charts/sample_10pct/terms_rising.csv (+ .md)
+  chart  results/charts/sample_10pct/terms_falling.png
+  table  results/charts/sample_10pct/terms_falling.csv (+ .md)
+  table  results/charts/sample_10pct/terms_brand_new.csv (+ .md)
+  chart  results/charts/sample_10pct/terms_github_links.png
+Benchmark charts -> results/charts/benchmark
+  chart  results/charts/benchmark/dev-test_sample_10pct/bench_runtime.png
+  chart  results/charts/benchmark/dev-test_sample_10pct/bench_speedup.png
+  chart  results/charts/benchmark/dev-test_sample_10pct/bench_efficiency.png
+  table  results/charts/benchmark/bench_summary.csv (+ .md)
+Charts and tables are in results/charts/

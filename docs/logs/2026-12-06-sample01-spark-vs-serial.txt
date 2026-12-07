@@ -1,0 +1,17 @@
+== Spark topics
+partitions=2 keys=1542 output=results/dev/sample_01pct/topics_spark.tsv
+JOB_TIME_SECONDS=4.89
+TOTAL_TIME_SECONDS=6.68
+== Spark coauthor
+partitions=2 pairs=77273 output=results/dev/sample_01pct/coauthor_spark.tsv
+JOB_TIME_SECONDS=4.27
+TOTAL_TIME_SECONDS=5.52
+== Serial topics
+keys=1542 output=results/dev/sample_01pct/topics_serial.tsv
+JOB_TIME_SECONDS=8.29
+== Serial coauthor
+pairs=77273 output=results/dev/sample_01pct/coauthor_serial.tsv
+JOB_TIME_SECONDS=4.44
+== Compare (sorted)
+topics: IDENTICAL (1542 rows)
+coauthor: IDENTICAL (77273 rows)

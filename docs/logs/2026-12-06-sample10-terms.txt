@@ -1,0 +1,19 @@
+== Spark terms
+partitions=5 rows=212883 output=results/dev/sample_10pct/terms_spark.tsv
+JOB_TIME_SECONDS=20.80
+TOTAL_TIME_SECONDS=22.45
+== Serial terms (container-local copy)
+rows=212883 output=results/dev/sample_10pct/terms_serial.tsv
+JOB_TIME_SECONDS=12.15
+terms: IDENTICAL (212883 rows)
+-rw-r--r-- 1 root root 5.2M Dec  6 13:48 results/dev/sample_10pct/terms_spark.tsv
+shuffle write total: 97.3 MB
+partitions=5 rows=212883 output=results/dev/sample_10pct/terms_spark.tsv
+JOB_TIME_SECONDS=17.35
+TOTAL_TIME_SECONDS=18.84
+terms: still IDENTICAL to serial
+task 0 host worker2  dur 3.9s locality NODE_LOCAL
+task 1 host worker2  dur 7.5s locality NODE_LOCAL
+task 2 host worker1  dur 10.6s locality NODE_LOCAL
+task 3 host worker1  dur 11.8s locality NODE_LOCAL
+task 4 host worker2  dur 0.5s locality NODE_LOCAL

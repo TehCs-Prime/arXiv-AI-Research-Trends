@@ -1,0 +1,39 @@
+# 2026-12-06 tiny fixture: Spark (1 master + 2 workers) vs serial
+== Spark topics: partitions=2 keys=11 JOB_TIME_SECONDS=3.28 TOTAL_TIME_SECONDS=5.36
+== Spark coauthor: partitions=2 pairs=5 JOB_TIME_SECONDS=3.26 TOTAL_TIME_SECONDS=4.55
+== Serial topics: keys=11 JOB_TIME_SECONDS=0.03; coauthor: pairs=5 JOB_TIME_SECONDS=0.03
+topics: IDENTICAL (11 rows)
+coauthor: IDENTICAL (5 rows)
+
+== topics_spark.tsv
+topic	month	count
+__all_ai__	2013-12	1
+__all_ai__	2014-06	1
+__all_ai__	2015-12	1
+__all_ai__	2017-06	1
+__all_ai__	2020-01	2
+convolutional networks	2015-12	1
+generative adversarial networks	2014-06	1
+large language models	2020-01	1
+reinforcement learning	2013-12	1
+self-supervised learning	2020-01	1
+transformers	2017-06	1
+== coauthor_spark.tsv
+author_a	author_b	count
+ashish vaswani	noam shazeer	2
+ian j goodfellow	yoshua bengio	1
+ashish vaswani	niki parmar	1
+niki parmar	noam shazeer	2
+e l berger	j muller	2
+
+== unit tests
+test_clean_author (test_logic.TestCoauthor.test_clean_author) ... ok
+test_pairs (test_logic.TestCoauthor.test_pairs) ... ok
+test_no_false_matches (test_logic.TestTopics.test_no_false_matches) ... ok
+test_topic_matches (test_logic.TestTopics.test_topic_matches) ... ok
+test_totals_per_month (test_logic.TestTopics.test_totals_per_month) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.002s
+
+OK

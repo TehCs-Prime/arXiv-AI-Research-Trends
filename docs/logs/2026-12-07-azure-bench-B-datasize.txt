@@ -1,0 +1,63 @@
+Benchmark 'azure-2vm': datasets ['sample_10pct', 'sample_25pct', 'sample_50pct'], jobs ['topics', 'coauthor', 'terms'], workers [2], 3 repeats -> 54 runs. Results: /home/azureuser/arXiv-AI-Research-Trends/results/benchmark.csv
+
+== serial baseline (1 CPU)
+  serial topics   sample_10pct workers=0 repeat=1  70.80 s
+  serial topics   sample_10pct workers=0 repeat=2  70.03 s
+  serial topics   sample_10pct workers=0 repeat=3  69.52 s
+  serial coauthor sample_10pct workers=0 repeat=1  9.79 s
+  serial coauthor sample_10pct workers=0 repeat=2  9.38 s
+  serial coauthor sample_10pct workers=0 repeat=3  9.41 s
+  serial terms    sample_10pct workers=0 repeat=1  37.93 s
+  serial terms    sample_10pct workers=0 repeat=2  38.25 s
+  serial terms    sample_10pct workers=0 repeat=3  37.93 s
+  serial topics   sample_25pct workers=0 repeat=1  172.75 s
+  serial topics   sample_25pct workers=0 repeat=2  172.55 s
+  serial topics   sample_25pct workers=0 repeat=3  173.84 s
+  serial coauthor sample_25pct workers=0 repeat=1  23.84 s
+  serial coauthor sample_25pct workers=0 repeat=2  23.33 s
+  serial coauthor sample_25pct workers=0 repeat=3  23.66 s
+  serial terms    sample_25pct workers=0 repeat=1  94.35 s
+  serial terms    sample_25pct workers=0 repeat=2  93.69 s
+  serial terms    sample_25pct workers=0 repeat=3  94.05 s
+  serial topics   sample_50pct workers=0 repeat=1  347.16 s
+  serial topics   sample_50pct workers=0 repeat=2  348.26 s
+  serial topics   sample_50pct workers=0 repeat=3  347.60 s
+  serial coauthor sample_50pct workers=0 repeat=1  50.70 s
+  serial coauthor sample_50pct workers=0 repeat=2  51.04 s
+  serial coauthor sample_50pct workers=0 repeat=3  52.67 s
+  serial terms    sample_50pct workers=0 repeat=1  190.90 s
+  serial terms    sample_50pct workers=0 repeat=2  190.30 s
+  serial terms    sample_50pct workers=0 repeat=3  190.26 s
+
+== Spark with 2 worker(s)
+  (multi-machine: --conf spark.executor.cores=2 --conf spark.cores.max=4)
+  spark  topics   sample_10pct workers=2 repeat=1  35.51 s
+  spark  topics   sample_10pct workers=2 repeat=2  34.97 s
+  spark  topics   sample_10pct workers=2 repeat=3  35.63 s
+  spark  coauthor sample_10pct workers=2 repeat=1  19.10 s
+  spark  coauthor sample_10pct workers=2 repeat=2  20.10 s
+  spark  coauthor sample_10pct workers=2 repeat=3  19.47 s
+  spark  terms    sample_10pct workers=2 repeat=1  39.32 s
+  spark  terms    sample_10pct workers=2 repeat=2  38.41 s
+  spark  terms    sample_10pct workers=2 repeat=3  40.54 s
+  spark  topics   sample_25pct workers=2 repeat=1  73.96 s
+  spark  topics   sample_25pct workers=2 repeat=2  74.32 s
+  spark  topics   sample_25pct workers=2 repeat=3  75.00 s
+  spark  coauthor sample_25pct workers=2 repeat=1  37.19 s
+  spark  coauthor sample_25pct workers=2 repeat=2  36.70 s
+  spark  coauthor sample_25pct workers=2 repeat=3  37.38 s
+  spark  terms    sample_25pct workers=2 repeat=1  84.21 s
+  spark  terms    sample_25pct workers=2 repeat=2  82.90 s
+  spark  terms    sample_25pct workers=2 repeat=3  84.51 s
+  spark  topics   sample_50pct workers=2 repeat=1  139.29 s
+  spark  topics   sample_50pct workers=2 repeat=2  139.33 s
+  spark  topics   sample_50pct workers=2 repeat=3  139.71 s
+  spark  coauthor sample_50pct workers=2 repeat=1  63.11 s
+  spark  coauthor sample_50pct workers=2 repeat=2  66.93 s
+  spark  coauthor sample_50pct workers=2 repeat=3  65.38 s
+  spark  terms    sample_50pct workers=2 repeat=1  157.91 s
+  spark  terms    sample_50pct workers=2 repeat=2  158.97 s
+  spark  terms    sample_50pct workers=2 repeat=3  159.64 s
+
+Benchmark finished. Results appended to /home/azureuser/arXiv-AI-Research-Trends/results/benchmark.csv
+Next: python run.py plots

@@ -26,7 +26,5 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Private doc
-docs
 # Role of this VM in the multi-machine cluster (written by run.py cloud)
 .cloud-role
