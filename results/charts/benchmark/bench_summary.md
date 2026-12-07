@@ -1,5 +1,20 @@
 | label | dataset | job | workers | cores | median_s | serial_s | speedup_vs_serial | speedup_vs_1worker | repeats |
 |---|---|---|---|---|---|---|---|---|---|
+| azure-2vm | full | topics | 1 | 2 | 521.34 | 693.35 | 1.33 | 1.00 | 3 |
+| azure-2vm | full | topics | 2 | 4 | 268.32 | 693.35 | 2.58 | 1.94 | 3 |
+| azure-2vm | full | coauthor | 1 | 2 | 189.20 | 104.50 | 0.55 | 1.00 | 3 |
+| azure-2vm | full | coauthor | 2 | 4 | 119.84 | 104.50 | 0.87 | 1.58 | 3 |
+| azure-2vm | full | terms | 1 | 2 | 537.79 | 392.98 | 0.73 | 1.00 | 3 |
+| azure-2vm | full | terms | 2 | 4 | 314.63 | 392.98 | 1.25 | 1.71 | 3 |
+| azure-2vm | sample_10pct | topics | 2 | 4 | 35.51 | 70.03 | 1.97 | nan | 3 |
+| azure-2vm | sample_10pct | coauthor | 2 | 4 | 19.47 | 9.41 | 0.48 | nan | 3 |
+| azure-2vm | sample_10pct | terms | 2 | 4 | 39.32 | 37.93 | 0.96 | nan | 3 |
+| azure-2vm | sample_25pct | topics | 2 | 4 | 74.32 | 172.75 | 2.32 | nan | 3 |
+| azure-2vm | sample_25pct | coauthor | 2 | 4 | 37.19 | 23.66 | 0.64 | nan | 3 |
+| azure-2vm | sample_25pct | terms | 2 | 4 | 84.21 | 94.05 | 1.12 | nan | 3 |
+| azure-2vm | sample_50pct | topics | 2 | 4 | 139.33 | 347.60 | 2.49 | nan | 3 |
+| azure-2vm | sample_50pct | coauthor | 2 | 4 | 65.38 | 51.04 | 0.78 | nan | 3 |
+| azure-2vm | sample_50pct | terms | 2 | 4 | 158.97 | 190.30 | 1.20 | nan | 3 |
 | laptop-i7-13700HX | full | topics | 1 | 2 | 161.76 | 244.86 | 1.51 | 1.00 | 3 |
 | laptop-i7-13700HX | full | topics | 2 | 4 | 102.26 | 244.86 | 2.39 | 1.58 | 3 |
 | laptop-i7-13700HX | full | topics | 3 | 6 | 79.14 | 244.86 | 3.09 | 2.04 | 3 |

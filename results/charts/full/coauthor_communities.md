@@ -7,7 +7,7 @@
 | 5 | 3021 | 36947 | Preslav Nakov, Iryna Gurevych, Evgeny Burnaev, Ivan Oseledets, Alham Fikri Aji |
 | 6 | 2757 | 41460 | Dacheng Tao, Jing Zhang, Li Shen, Di Wang, Tongliang Liu |
 | 7 | 2744 | 48774 | Yang Liu, Jie Zhou, Maosong Sun, Zhiyuan Liu, Shuo Wang |
-| 8 | 2406 | 29029 | Jaegul Choo, Sungroh Yoon, Nojun Kwak, Edward Choi, Byoung-Tak Zhang |
+| 8 | 2406 | 29029 | Jaegul Choo, Sungroh Yoon, Edward Choi, Nojun Kwak, Byoung-Tak Zhang |
 | 9 | 2384 | 38283 | Jun Wang, Xin Liu, Weinan Zhang, Rui Wang, Yangqiu Song |
 | 10 | 2381 | 28625 | Nassir Navab, Daniel Cremers, Marc Pollefeys, Christian Theobalt, Federico Tombari |
 | 11 | 2343 | 31444 | Jan Kautz, Dinesh Manocha, Song Han, Bryan Catanzaro, Ming-Hsuan Yang |
